@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v6.91">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.0">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v6.91</title>
+  <title>Servicebericht v6.0</title>
 <script>
-window.SB_APP_VERSION="6.91";
+window.SB_APP_VERSION="6.0";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1269,7 +1269,7 @@ select.is-nudge,input.is-nudge{
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style id="sb-orig-plus">
-/* v6.91 lokal – przywrócony wygląd v6.9 (v8.0 odrzucony) */
+/* v6.0 – wygląd po lokal (wersja do scalenia na main) */
 :root{
   --sb-bg:#e8eef6;
   --sb-ink:#0b1220;
@@ -1631,8 +1631,7 @@ button.clear{background:#e7eef6!important;color:var(--sb-ink)!important}
 <header>
   <div class="header-top">
     <div class="header-titles">
-      <h1>Servicebericht <span class="sb-ver-pill">v6.91</span></h1>
-      <p class="sb-modern-sub">Schnell · klar · mobil</p>
+      <h1>Servicebericht <span class="sb-ver-pill">v6.0</span></h1>
       <div class="muted" id="appPlaceLine"></div>
     </div>
     <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">offline</button>
@@ -1640,7 +1639,7 @@ button.clear{background:#e7eef6!important;color:var(--sb-ink)!important}
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v6.91</span>
+      <span id="appCreditVer" class="app-ver">v6.0</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -7363,7 +7362,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"6.91";
+  const APP_VERSION=window.SB_APP_VERSION||"6.0";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
