@@ -1,4 +1,6 @@
-Servicebericht – lokal v6.9 (Auswahl: mocniejszy kolor po wyborze; main v5.0).
+Servicebericht – lokal v7.0 (nowoczesny UI od nowa; kopia v6.9: BACKUP_V6.9.zip; main v5.0).
+Kopia zapasowa v6.9: BACKUP_V6.9.zip (lokal przed nowym UI v7.0).
+Przywrócenie v6.9: rozpakować BACKUP_V6.9.zip i podmienić pliki apki.
 Kopia zapasowa v4.0: BACKUP_V4.0.zip (stan main przed scalam v5.0).
 Przywrócenie v4.0: rozpakować BACKUP_V4.0.zip i podmienić pliki apki.
 Kopia v3.87: BACKUP_V3.87.zip / tag backup-v3.87.
