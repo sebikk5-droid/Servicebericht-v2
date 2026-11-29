@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v6.4">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.5">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v6.4</title>
+  <title>Servicebericht v6.5</title>
 <script>
-window.SB_APP_VERSION="6.4";
+window.SB_APP_VERSION="6.5";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1264,294 +1264,234 @@ select.is-nudge,input.is-nudge{
 
 
 
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style id="sb-orig-plus">
-/* v6.4 lokal – jeden spójny wygląd; Historie nad Kunde; wyraźne Auswahl */
+/* v6.5 lokal – nowoczesny, ale jeden język wizualny */
 :root{
-  --sb-bg:#eef1f5;
-  --sb-ink:#111;
-  --sb-mute:#555;
-  --sb-line:#d5dae3;
-  --sb-card:#fff;
-  --sb-field:#e8edf3;
-  --sb-brand:#163a5c;
+  --sb-bg0:#dfe8f4;
+  --sb-bg1:#edf2f8;
+  --sb-ink:#0f172a;
+  --sb-mute:#64748b;
+  --sb-line:#d0dae8;
+  --sb-card:#ffffff;
+  --sb-field:#f1f5fb;
+  --sb-brand:#0f4c81;
+  --sb-brand-soft:#e8f1fb;
+  --sb-accent:#2563eb;
   --sb-ok:#15803d;
   --sb-bad:#b91c1c;
   --sb-yellow:#fff3a3;
-  --sb-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  --sb-radius:20px;
+  --sb-ui:"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sb-mono:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
 }
 html,body{
-  font-family:var(--sb-font)!important;
+  font-family:var(--sb-ui)!important;
   color:var(--sb-ink)!important;
-  background:var(--sb-bg)!important;
+  background:
+    radial-gradient(900px 420px at 0% 0%, rgba(37,99,235,.14), transparent 55%),
+    radial-gradient(700px 380px at 100% 8%, rgba(15,76,129,.10), transparent 50%),
+    linear-gradient(180deg, var(--sb-bg1), var(--sb-bg0))!important;
 }
 header{
-  background:#fff!important;
-  border-bottom:1px solid var(--sb-line)!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+  background:rgba(255,255,255,.82)!important;
+  border-bottom:1px solid rgba(15,76,129,.08)!important;
+  backdrop-filter:blur(14px) saturate(1.2)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset!important;
 }
 h1{
-  font-size:clamp(24px,6vw,28px)!important;
+  font-family:var(--sb-ui)!important;
+  font-size:clamp(26px, 6.5vw, 30px)!important;
   font-weight:800!important;
-  letter-spacing:-.02em!important;
+  letter-spacing:-.04em!important;
   color:var(--sb-brand)!important;
 }
 .sb-modern-sub{display:none!important}
 .sb-ver-pill{
   display:inline-flex;align-items:center;
   margin-left:8px;vertical-align:middle;
-  padding:3px 8px;border-radius:8px;
-  background:var(--sb-brand);color:#fff;
+  padding:4px 9px;border-radius:999px;
+  background:var(--sb-brand-soft);color:var(--sb-brand);
+  border:1px solid rgba(15,76,129,.14);
   font-size:11px;font-weight:800;letter-spacing:.02em;
-  transform:translateY(-1px);
+  transform:translateY(-2px);
 }
 .muted,#appPlaceLine{color:var(--sb-mute)!important;font-weight:600!important}
-.credit{color:#888!important}
+.credit{color:#94a3b8!important}
 .credit.is-current .app-ver{color:var(--sb-ok)!important;font-weight:800!important}
 .btn-app-reload{
-  width:36px!important;min-width:36px!important;height:36px!important;
-  border-radius:10px!important;
-  background:var(--sb-brand)!important;
-  box-shadow:none!important;
+  width:38px!important;min-width:38px!important;height:38px!important;
+  border-radius:12px!important;background:var(--sb-brand)!important;box-shadow:none!important;
 }
 .token-status{
-  border-radius:10px!important;
-  font-size:12px!important;
-  font-weight:750!important;
-  text-transform:none!important;
-  letter-spacing:0!important;
+  border-radius:999px!important;padding:8px 12px!important;
+  font-size:12px!important;font-weight:750!important;
+  text-transform:none!important;letter-spacing:0!important;
 }
-.token-status.is-on{background:#dcefe0!important;color:#14532d!important}
-.token-status.is-off{background:#fde8d2!important;color:#9a3412!important}
+.token-status.is-on{background:#dcfce7!important;color:#14532d!important}
+.token-status.is-off{background:#ffedd5!important;color:#9a3412!important}
 
-/* Karty: solidne, wyraźny odstęp – Historie NIE pod Kunde */
+/* Karty: nowoczesne, wyraźnie oddzielone */
 .card,#historySection,#choices{
   background:var(--sb-card)!important;
-  border:1px solid var(--sb-line)!important;
-  border-radius:16px!important;
-  box-shadow:0 1px 3px rgba(0,0,0,.06)!important;
+  border:1px solid rgba(15,76,129,.08)!important;
+  border-radius:var(--sb-radius)!important;
+  box-shadow:0 8px 28px rgba(15,76,129,.07)!important;
   backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  padding:16px!important;
-  margin:0 0 16px!important;
+  padding:18px!important;
+  margin:0 0 18px!important;
   animation:none!important;
   transform:none!important;
   overflow:visible!important;
   position:relative;
 }
-#historySection{
-  z-index:6;
-  margin-bottom:18px!important;
+#historySection{z-index:6; margin-bottom:20px!important}
+#historySection + .card{z-index:1}
+#historySection .history-search-box,#historySection .combo-box{position:relative;z-index:7}
+#historySection .combo-results,#historySearchResults{
+  z-index:80!important;background:#fff!important;border:1px solid var(--sb-line)!important;
+  box-shadow:0 14px 34px rgba(15,23,42,.16)!important;border-radius:14px!important;
 }
-#historySection + .card{
-  z-index:1;
-  clear:both;
-}
-#historySection .history-search-box,
-#historySection .combo-box{
-  position:relative;
-  z-index:7;
-}
-#historySection .combo-results,
-#historySearchResults{
-  z-index:80!important;
-  background:#fff!important;
-  border:1px solid #bbb!important;
-  box-shadow:0 10px 28px rgba(0,0,0,.16)!important;
-}
+
 h2,#historySection h2,#choices h2,.remarks-page2-head h2{
-  font-size:17px!important;
-  font-weight:800!important;
-  letter-spacing:0!important;
-  text-transform:none!important;
+  font-family:var(--sb-ui)!important;
+  font-size:18px!important;font-weight:800!important;
+  letter-spacing:-.02em!important;text-transform:none!important;
   color:var(--sb-brand)!important;
-  margin:0 0 12px!important;
-  padding:0!important;
-  border-left:0!important;
-  border-image:none!important;
-  line-height:1.25!important;
+  margin:0 0 14px!important;padding:0!important;
+  border-left:0!important;border-image:none!important;
 }
 label,.field label,.choice-block > .choice-label,#pdfFields label{
-  color:var(--sb-mute)!important;
-  font-weight:700!important;
-  font-size:13px!important;
-  letter-spacing:0!important;
-  text-transform:none!important;
+  color:var(--sb-mute)!important;font-weight:700!important;
+  font-size:12.5px!important;letter-spacing:0!important;text-transform:none!important;
 }
 input,select,textarea,.daybox input,.daybox select,.parts-table input{
   background:var(--sb-field)!important;
-  border:1px solid #d0d5de!important;
-  border-radius:12px!important;
+  border:1px solid transparent!important;
+  border-radius:14px!important;
   color:var(--sb-ink)!important;
   font-weight:600!important;
-  font-family:var(--sb-font)!important;
+  font-family:var(--sb-ui)!important;
+  min-height:48px;
 }
 input:focus,select:focus,textarea:focus,.daybox input:focus,.daybox select:focus,.parts-table input:focus{
-  outline:none!important;
-  background:#fff!important;
-  border-color:#8fb0d0!important;
-  box-shadow:0 0 0 3px rgba(22,58,92,.14)!important;
+  outline:none!important;background:#fff!important;
+  border-color:#93c5fd!important;
+  box-shadow:0 0 0 4px rgba(37,99,235,.14)!important;
 }
 
-/* żółte podświetlenia – bez zmian logiki */
-.daybox input.km-check,
-.daybox input.to-check,
-.daybox select.to-check,
-input.km-check,
-input.to-check,
-select.to-check,
-.daybox input.pause-rueck-check{
-  background:var(--sb-yellow)!important;
-  border:1px solid #e0b400!important;
-  color:#111!important;
-  box-shadow:none!important;
+/* żółte podświetlenia – nienaruszone */
+.daybox input.km-check,.daybox input.to-check,.daybox select.to-check,
+input.km-check,input.to-check,select.to-check,.daybox input.pause-rueck-check{
+  background:var(--sb-yellow)!important;border:1px solid #e0b400!important;color:#111!important;box-shadow:none!important;
 }
 .daybox input.pause-rueck-check{background:#ffe066!important;border-color:#f0b400!important}
-.daybox input.km-check:focus,
-.daybox input.to-check:focus,
-.daybox select.to-check:focus,
-input.km-check:focus,
-input.to-check:focus,
-select.to-check:focus,
-.daybox input.pause-rueck-check:focus{
-  background:var(--sb-yellow)!important;
-  border-color:#e0b400!important;
-  box-shadow:0 0 0 3px rgba(224,180,0,.25)!important;
+.daybox input.km-check:focus,.daybox input.to-check:focus,.daybox select.to-check:focus,
+input.km-check:focus,input.to-check:focus,select.to-check:focus,.daybox input.pause-rueck-check:focus{
+  background:var(--sb-yellow)!important;border-color:#e0b400!important;
+  box-shadow:0 0 0 4px rgba(224,180,0,.25)!important;
 }
-.daybox select.quarter-time,
-select.quarter-time{
-  font-family:var(--sb-font)!important;
-  font-size:17px!important;
-  font-weight:600!important;
-  font-variant-numeric:tabular-nums!important;
-  min-height:48px!important;
-  color:#111!important;
-  background:#fff!important;
-  border:1px solid #c9d5e4!important;
+
+/* czasy: systemowa mono-czytelność */
+.daybox select.quarter-time,select.quarter-time{
+  font-family:var(--sb-mono)!important;font-size:17px!important;font-weight:600!important;
+  font-variant-numeric:tabular-nums!important;min-height:50px!important;
+  color:#111!important;background:#fff!important;border:1px solid #c9d5e4!important;
 }
-.daybox select.quarter-time.to-check,
-select.quarter-time.to-check{
-  background:var(--sb-yellow)!important;
-  border-color:#e0b400!important;
+.daybox select.quarter-time.to-check,select.quarter-time.to-check{
+  background:var(--sb-yellow)!important;border-color:#e0b400!important;
 }
-.daybox select.is-nudge,.daybox input.is-nudge,
-select.is-nudge,input.is-nudge{
+.daybox select.is-nudge,.daybox input.is-nudge,select.is-nudge,input.is-nudge{
   animation:reisezeitNudge .5s ease-in-out 4!important;
-  background:var(--sb-yellow)!important;
-  border-color:#e0b400!important;
+  background:var(--sb-yellow)!important;border-color:#e0b400!important;
 }
 .daybox{
-  background:#f7f8fb!important;
-  border:1px solid var(--sb-line)!important;
-  border-radius:14px!important;
+  background:linear-gradient(180deg,#f8fafc,#f1f5f9)!important;
+  border:1px solid var(--sb-line)!important;border-radius:16px!important;
 }
-.daybox .day-header h3,.daybox h3{color:var(--sb-brand)!important;font-weight:800!important}
+.daybox .day-header h3,.daybox h3{color:var(--sb-brand)!important;font-weight:800!important;font-family:var(--sb-ui)!important}
 .sectiontitle{border-top-color:var(--sb-line)!important;color:var(--sb-brand)!important;font-weight:800!important}
 
 .history-file-btn,button.history-file-btn,label.history-file-btn{
-  border-radius:10px!important;
-  font-weight:750!important;
-  height:36px!important;min-height:36px!important;
-  padding:0 12px!important;font-size:13px!important;
+  border-radius:12px!important;font-weight:750!important;
+  height:40px!important;min-height:40px!important;padding:0 14px!important;font-size:13px!important;
 }
 #historySave.history-file-btn,#historySaveBottom,.btn-day-collapse,.day-actions .day-collapse,
 .sig-modal-done,.email-copy-btn,.email-pdf-btn,.pdf-preview-icon-btn,
 .btn-rueckfahrt-refresh,.btn-anfahrt-refresh,.parts-table-tools .parts-row-add,
 #remarksPage2Add,.machine-bar button,.pdf-preview-tabs button.is-on,
 #partsResults .parts-new-ok,#partsResults .parts-pick-edit{
-  background:var(--sb-brand)!important;
-  color:#fff!important;
-  box-shadow:none!important;
+  background:var(--sb-brand)!important;color:#fff!important;box-shadow:0 6px 16px rgba(15,76,129,.2)!important;
 }
 #historyDelete.history-file-btn,.day-actions .day-remove,
 .parts-table-tools .parts-row-clear,.parts-clear-ls,.parts-clear-art{
-  background:#f3d6d6!important;
-  color:#7a1f1f!important;
+  background:#fee2e2!important;color:var(--sb-bad)!important;box-shadow:none!important;
 }
 
-/* Auswahl – wyraźne, jak oryginał ale większe */
+/* Auswahl – nowoczesne chipy, bardzo czytelne */
+.choice-block{margin:0 0 14px!important}
 .choice-block > .choice-label{
-  font-size:13px!important;
-  font-weight:750!important;
-  color:#333!important;
-  margin:0 0 8px!important;
+  font-size:13px!important;font-weight:750!important;color:#334155!important;margin:0 0 8px!important;
 }
 .choice-options{gap:8px!important}
 .choice-opt{
-  min-height:44px!important;
-  padding:10px 14px!important;
-  border-radius:11px!important;
-  border:2px solid #8b93a1!important;
-  background:#dde3ec!important;
-  font-size:15px!important;
-  font-weight:750!important;
-  color:#111!important;
-  box-shadow:none!important;
+  min-height:46px!important;padding:11px 15px!important;border-radius:14px!important;
+  border:1.5px solid #b6c2d4!important;background:#eef3f9!important;
+  font-size:14px!important;font-weight:750!important;color:var(--sb-ink)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset!important;
 }
 .choice-opt:has(input:checked),.choice-opt.is-on{
-  background:var(--sb-brand)!important;
-  border-color:var(--sb-brand)!important;
-  color:#fff!important;
-  box-shadow:0 0 0 3px rgba(22,58,92,.18)!important;
+  background:var(--sb-brand)!important;border-color:var(--sb-brand)!important;color:#fff!important;
+  box-shadow:0 8px 18px rgba(15,76,129,.22)!important;
 }
 .choice-opt-wide{
-  min-height:46px!important;
-  padding:11px 12px!important;
-  font-size:14px!important;
-  font-weight:650!important;
+  min-height:50px!important;padding:12px 14px!important;font-size:14px!important;font-weight:650!important;
+  background:#f8fafc!important;
 }
 .choice-opt-wide::before{
-  width:20px!important;
-  height:20px!important;
-  flex-basis:20px!important;
-  border:2px solid #9aa3b2!important;
-  border-radius:5px!important;
-  background:#fff!important;
+  width:22px!important;height:22px!important;flex-basis:22px!important;
+  border:2px solid #94a3b8!important;border-radius:7px!important;background:#fff!important;
 }
 .choice-opt-wide:has(input:checked),.choice-opt-wide.is-on{
-  background:#e8f0f8!important;
-  border-color:var(--sb-brand)!important;
-  color:var(--sb-brand)!important;
+  background:var(--sb-brand-soft)!important;border-color:var(--sb-brand)!important;color:var(--sb-brand)!important;
+  box-shadow:none!important;
 }
 .choice-opt-wide:has(input:checked)::before,.choice-opt-wide.is-on::before{
-  border-color:var(--sb-brand)!important;
-  background:var(--sb-brand)!important;
-  box-shadow:inset 0 0 0 3px #e8f0f8!important;
+  border-color:var(--sb-brand)!important;background:var(--sb-brand)!important;
+  box-shadow:inset 0 0 0 3px var(--sb-brand-soft)!important;
 }
-.choice-group input[type=checkbox]{
-  width:24px!important;height:24px!important;min-height:24px!important;
-}
+.choice-group input[type=checkbox]{width:24px!important;height:24px!important;min-height:24px!important}
 
 .sig-preview{
-  border:1.5px dashed #b4b4bb!important;
-  border-radius:12px!important;
-  background:#fff!important;
+  border:1.5px dashed #cbd5e1!important;border-radius:16px!important;
+  background:linear-gradient(180deg,#fff,#f8fafc)!important;
 }
 .page-jumps button{
-  background:var(--sb-brand)!important;
-  border-radius:14px!important;
-  box-shadow:0 2px 10px rgba(0,0,0,.18)!important;
-  backdrop-filter:none!important;
+  background:var(--sb-brand)!important;border-radius:16px!important;
+  box-shadow:0 10px 22px rgba(15,76,129,.28)!important;
 }
 .page-jumps button.is-missing{background:#dc2626!important}
 
 .bottom{
-  background:#fff!important;
-  border-top:1px solid var(--sb-line)!important;
-  box-shadow:0 -6px 16px rgba(0,0,0,.05)!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
+  background:rgba(255,255,255,.88)!important;
+  border-top:1px solid rgba(15,76,129,.08)!important;
+  box-shadow:0 -10px 30px rgba(15,23,42,.06)!important;
+  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;gap:8px!important;
 }
-.bottom-actions button,button.clear,button.go{border-radius:12px!important;font-weight:750!important}
-button.clear{background:#e5e5ea!important;color:#111!important}
-#historySaveBottom{background:var(--sb-brand)!important;color:#fff!important;box-shadow:none!important}
-.email-copy-val{background:var(--sb-field)!important;border-radius:10px!important}
-.parts-table{border-color:var(--sb-line)!important;border-radius:12px!important}
-.parts-table-head{background:#eef1f5!important}
+.bottom-actions button,button.clear,button.go{border-radius:14px!important;font-weight:750!important;min-height:46px}
+button.clear{background:#e8eef6!important;color:var(--sb-ink)!important}
+#historySaveBottom{background:var(--sb-brand)!important;color:#fff!important;box-shadow:0 8px 18px rgba(15,76,129,.2)!important}
+.email-copy-val{background:var(--sb-field)!important;border-radius:12px!important}
+.parts-table{border-color:var(--sb-line)!important;border-radius:16px!important;overflow:hidden}
+.parts-table-head{background:var(--sb-brand-soft)!important}
 .parts-table-head > div{color:var(--sb-brand)!important}
-.parts-plus{background:var(--sb-brand)!important;box-shadow:none!important}
-#status{color:var(--sb-mute)!important}
+.parts-plus{background:var(--sb-brand)!important;box-shadow:0 6px 14px rgba(15,76,129,.22)!important}
+#status{color:var(--sb-mute)!important;font-weight:600!important}
 </style>
 </head>
 <body>
@@ -1559,7 +1499,7 @@ button.clear{background:#e5e5ea!important;color:#111!important}
 <header>
   <div class="header-top">
     <div class="header-titles">
-      <h1>Servicebericht <span class="sb-ver-pill">v6.4</span></h1>
+      <h1>Servicebericht <span class="sb-ver-pill">v6.5</span></h1>
       <div class="muted" id="appPlaceLine"></div>
     </div>
     <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">offline</button>
@@ -1567,7 +1507,7 @@ button.clear{background:#e5e5ea!important;color:#111!important}
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v6.4</span>
+      <span id="appCreditVer" class="app-ver">v6.5</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -7290,7 +7230,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"6.4";
+  const APP_VERSION=window.SB_APP_VERSION||"6.5";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
