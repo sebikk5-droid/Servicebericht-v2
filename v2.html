@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.0">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.0">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.0</title>
+  <title>Servicebericht v6.0</title>
 <script>
-window.SB_APP_VERSION="5.0";
+window.SB_APP_VERSION="6.0";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1261,13 +1261,377 @@ select.is-nudge,input.is-nudge{
   flex:0 0 auto;font-size:13px;font-weight:700;color:#555;padding-bottom:11px;
 }
 </style>
+
+
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style id="sb-orig-plus">
+/* v6.0 – wygląd po lokal (wersja do scalenia na main) */
+:root{
+  --sb-bg:#e8eef6;
+  --sb-ink:#0b1220;
+  --sb-mute:#5a6578;
+  --sb-line:rgba(22,58,92,.12);
+  --sb-card:rgba(255,255,255,.86);
+  --sb-field:#eef3f9;
+  --sb-brand:#163a5c;
+  --sb-brand-2:#1f5f96;
+  --sb-accent:#2f80ed;
+  --sb-ok:#15803d;
+  --sb-bad:#b91c1c;
+  --sb-radius:18px;
+  --sb-font:"Manrope", "Segoe UI", sans-serif;
+  --sb-display:"Outfit", "Manrope", sans-serif;
+}
+html,body{
+  font-family:var(--sb-font)!important;
+  color:var(--sb-ink)!important;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(47,128,237,.18), transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, rgba(22,58,92,.14), transparent 50%),
+    linear-gradient(180deg, #eef3f9 0%, #e4ebf4 100%)!important;
+}
+header{
+  background:rgba(255,255,255,.72)!important;
+  border-bottom:1px solid var(--sb-line)!important;
+  backdrop-filter:saturate(1.35) blur(18px)!important;
+  -webkit-backdrop-filter:saturate(1.35) blur(18px)!important;
+  box-shadow:0 10px 30px rgba(15,23,42,.05)!important;
+  padding-bottom:12px!important;
+}
+.header-top{align-items:center!important}
+h1{
+  font-family:var(--sb-display)!important;
+  font-size:clamp(26px, 7vw, 32px)!important;
+  font-weight:800!important;
+  letter-spacing:-.035em!important;
+  color:var(--sb-brand)!important;
+  line-height:1.05!important;
+}
+.sb-modern-sub{
+  margin:6px 0 0;
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--sb-mute);
+  letter-spacing:.01em;
+}
+.sb-ver-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-left:8px;vertical-align:middle;
+  padding:4px 9px;border-radius:999px;
+  background:linear-gradient(135deg, #163a5c, #2f80ed);
+  color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;
+  box-shadow:0 6px 16px rgba(47,128,237,.28);
+  transform:translateY(-2px);
+}
+.muted,#appPlaceLine{color:var(--sb-mute)!important;font-weight:600!important}
+.credit{color:#8490a2!important;font-weight:600!important}
+.credit.is-current .app-ver{color:var(--sb-ok)!important;font-weight:800!important}
+.btn-app-reload{
+  width:38px!important;min-width:38px!important;height:38px!important;
+  border-radius:12px!important;
+  background:linear-gradient(160deg, var(--sb-brand-2), var(--sb-brand))!important;
+  box-shadow:0 8px 18px rgba(22,58,92,.22)!important;
+  transition:transform .15s ease, filter .15s ease;
+}
+.btn-app-reload:active{transform:scale(.96)!important}
+.token-status{
+  border-radius:999px!important;
+  padding:8px 12px!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  text-transform:uppercase!important;
+  letter-spacing:.04em!important;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.04);
+}
+.token-status.is-on{background:#dcfce7!important;color:#14532d!important}
+.token-status.is-off{background:#fff1e0!important;color:#9a3412!important}
+
+.card,#historySection,#choices{
+  background:#fff!important;
+  border:1px solid rgba(22,58,92,.10)!important;
+  border-radius:var(--sb-radius)!important;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.8) inset,
+    0 10px 28px rgba(22,58,92,.08)!important;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  padding:16px!important;
+  margin:0 0 16px!important;
+  transition:box-shadow .18s ease;
+  overflow:visible!important;
+  position:relative;
+  transform:none!important;
+}
+/* Historie zawsze NAD Kunde – lista nie wjeżdża pod kartę */
+#historySection{
+  z-index:8!important;
+  margin-bottom:20px!important;
+  isolation:isolate;
+}
+#historySection + .card{
+  z-index:1!important;
+}
+#historySection .history-search-box,
+#historySection .combo-box,
+#historyCombo{
+  position:relative!important;
+  z-index:9!important;
+}
+#historySection .combo-results,
+#historySearchResults{
+  z-index:90!important;
+  background:#fff!important;
+  border:1px solid #c5c5cc!important;
+  box-shadow:0 12px 30px rgba(15,23,42,.18)!important;
+}
+h2,#historySection h2,#choices h2,.remarks-page2-head h2{
+  font-family:var(--sb-display)!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  letter-spacing:.02em!important;
+  text-transform:uppercase!important;
+  color:var(--sb-brand)!important;
+  margin:0 0 14px!important;
+  padding:0 0 0 12px!important;
+  border-left:3px solid transparent!important;
+  border-image:linear-gradient(180deg, #2f80ed, #163a5c) 1!important;
+  line-height:1.2!important;
+}
+label,.field label,.choice-block > .choice-label,#pdfFields label{
+  color:var(--sb-mute)!important;
+  font-weight:700!important;
+  font-size:11.5px!important;
+  letter-spacing:.02em!important;
+  text-transform:uppercase!important;
+}
+input,select,textarea,.daybox input,.daybox select,.parts-table input{
+  background:var(--sb-field)!important;
+  border:1px solid transparent!important;
+  border-radius:14px!important;
+  color:var(--sb-ink)!important;
+  font-weight:600!important;
+  transition:border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .15s ease;
+}
+input:focus,select:focus,textarea:focus,.daybox input:focus,.daybox select:focus,.parts-table input:focus{
+  outline:none!important;
+  background:#fff!important;
+  border-color:#9ec2ea!important;
+  box-shadow:0 0 0 4px rgba(47,128,237,.16)!important;
+}
+/* KLUCZOWE: żółte podświetlenie Ankunft / Arbeitsende / km / Pause – nie nadpisywać */
+.daybox input.km-check,
+.daybox input.to-check,
+.daybox select.to-check,
+input.km-check,
+input.to-check,
+select.to-check,
+.daybox input.pause-rueck-check{
+  background:#fff3a3!important;
+  border:1px solid #e0b400!important;
+  color:#111!important;
+  box-shadow:0 0 0 2px rgba(224,180,0,.18)!important;
+}
+.daybox input.pause-rueck-check{
+  background:#ffe066!important;
+  border-color:#f0b400!important;
+}
+.daybox input.km-check:focus,
+.daybox input.to-check:focus,
+.daybox select.to-check:focus,
+input.km-check:focus,
+input.to-check:focus,
+select.to-check:focus,
+.daybox input.pause-rueck-check:focus{
+  background:#fff3a3!important;
+  border-color:#e0b400!important;
+  box-shadow:0 0 0 4px rgba(224,180,0,.28)!important;
+}
+/* Czasy – systemowa czcionka (jak oryginał), tylko większe i czytelniejsze */
+.daybox select.quarter-time,
+select.quarter-time{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif!important;
+  font-size:17px!important;
+  font-weight:600!important;
+  font-variant-numeric:tabular-nums!important;
+  letter-spacing:0!important;
+  min-height:48px!important;
+  line-height:1.2!important;
+  color:#111!important;
+  background:#fff!important;
+  border:1px solid #c9d5e4!important;
+  padding:10px 12px!important;
+}
+.daybox select.quarter-time.to-check,
+select.quarter-time.to-check{
+  background:#fff3a3!important;
+  border-color:#e0b400!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif!important;
+  font-size:17px!important;
+  font-weight:600!important;
+}
+.daybox input[data-k^="Pause"],
+.daybox input[data-calc],
+.daybox input[data-k^="Kilometer"],
+.daybox input[data-route-override]{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif!important;
+  font-size:16px!important;
+  font-weight:600!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.daybox select.is-nudge,.daybox input.is-nudge,
+select.is-nudge,input.is-nudge{
+  animation:reisezeitNudge .5s ease-in-out 4!important;
+  background:#fff3a3!important;
+  border-color:#e0b400!important;
+}
+.daybox .field label{
+  font-size:12.5px!important;
+  text-transform:none!important;
+  letter-spacing:0!important;
+  color:#334155!important;
+  font-weight:750!important;
+}
+.daybox{
+  background:linear-gradient(180deg, #f7faff, #f2f6fb)!important;
+  border:1px solid var(--sb-line)!important;
+  border-radius:16px!important;
+}
+.daybox .day-header h3,.daybox h3{
+  font-family:var(--sb-display)!important;
+  color:var(--sb-brand)!important;
+  font-weight:800!important;
+}
+.sectiontitle{
+  border-top-color:var(--sb-line)!important;
+  color:var(--sb-brand)!important;
+  font-family:var(--sb-display)!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  letter-spacing:.02em!important;
+}
+
+.history-actions{gap:8px!important}
+.history-file-btn,button.history-file-btn,label.history-file-btn{
+  border-radius:12px!important;
+  font-weight:750!important;
+  transition:transform .12s ease, filter .12s ease;
+}
+.history-file-btn:active,button.history-file-btn:active{transform:scale(.98)}
+#historySave.history-file-btn,#historySaveBottom,.btn-day-collapse,.day-actions .day-collapse,
+.sig-modal-done,.email-copy-btn,.email-pdf-btn,.pdf-preview-icon-btn,
+.btn-rueckfahrt-refresh,.btn-anfahrt-refresh,.parts-table-tools .parts-row-add,
+#remarksPage2Add,.machine-bar button,.pdf-preview-tabs button.is-on,
+#partsResults .parts-new-ok,#partsResults .parts-pick-edit{
+  background:linear-gradient(160deg, var(--sb-brand-2), var(--sb-brand))!important;
+  color:#fff!important;
+  box-shadow:0 8px 18px rgba(22,58,92,.18)!important;
+}
+#historyDelete.history-file-btn,.day-actions .day-remove,
+.parts-table-tools .parts-row-clear,.parts-clear-ls,.parts-clear-art{
+  background:#fdecec!important;
+  color:var(--sb-bad)!important;
+  box-shadow:none!important;
+}
+/* Auswahl – wygląd jak wcześniej, tylko zaznaczenie mocniejsze */
+.choice-opt{
+  border-radius:12px!important;
+  background:#eef3f9!important;
+  border:1px solid transparent!important;
+  color:#1c1c1e!important;
+  transition:background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.choice-opt:has(input:checked),.choice-opt.is-on{
+  background:#0b3a5c!important;
+  border-color:#0b3a5c!important;
+  color:#fff!important;
+  box-shadow:0 0 0 3px rgba(11,58,92,.22), 0 8px 18px rgba(11,58,92,.28)!important;
+}
+.choice-opt-wide:has(input:checked),.choice-opt-wide.is-on{
+  background:#dbeafe!important;
+  border-color:#1d4ed8!important;
+  color:#1e3a8a!important;
+  box-shadow:0 0 0 3px rgba(37,99,235,.18)!important;
+  font-weight:750!important;
+}
+.choice-opt-wide:has(input:checked)::before,.choice-opt-wide.is-on::before{
+  border-color:#1d4ed8!important;
+  background:#1d4ed8!important;
+  box-shadow:inset 0 0 0 3px #dbeafe!important;
+}
+.sig-preview{
+  border:1.5px dashed #c5d3e4!important;
+  border-radius:16px!important;
+  background:linear-gradient(180deg, #fbfdff, #f4f8fc)!important;
+}
+.page-jumps button{
+  background:linear-gradient(160deg, var(--sb-brand-2), var(--sb-brand))!important;
+  border-radius:16px!important;
+  box-shadow:0 10px 22px rgba(22,58,92,.28)!important;
+  backdrop-filter:blur(8px);
+  transition:transform .15s ease, filter .15s ease;
+}
+.page-jumps button:active{transform:scale(.96)!important;filter:brightness(.96)}
+.page-jumps button.is-missing{
+  background:linear-gradient(160deg, #ef4444, #b91c1c)!important;
+}
+
+.bottom{
+  background:rgba(255,255,255,.78)!important;
+  border-top:1px solid var(--sb-line)!important;
+  box-shadow:0 -12px 36px rgba(15,23,42,.08)!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  gap:8px!important;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;
+}
+.bottom-actions button,button.clear,button.go{
+  border-radius:14px!important;
+  font-weight:750!important;
+  transition:transform .12s ease;
+}
+.bottom-actions button:active{transform:scale(.98)}
+button.clear{background:#e7eef6!important;color:var(--sb-ink)!important}
+#historySaveBottom{
+  background:linear-gradient(160deg, var(--sb-brand-2), var(--sb-brand))!important;
+  color:#fff!important;
+  box-shadow:0 10px 20px rgba(22,58,92,.2)!important;
+}
+.email-copy-val{
+  background:#eef3f9!important;
+  border-radius:12px!important;
+  border:1px solid transparent!important;
+  font-weight:650!important;
+}
+.parts-table{
+  border-color:var(--sb-line)!important;
+  border-radius:16px!important;
+  overflow:hidden;
+}
+.parts-table-head{background:linear-gradient(180deg, #edf3fa, #e7eef6)!important}
+.parts-table-head > div{color:var(--sb-brand)!important;font-family:var(--sb-display)!important}
+.parts-plus{
+  background:linear-gradient(160deg, var(--sb-brand-2), var(--sb-brand))!important;
+  box-shadow:0 8px 16px rgba(22,58,92,.25)!important;
+}
+#status{color:var(--sb-mute)!important;font-weight:600!important}
+
+/* bez animacji transform – psuje warstwy Historie/Kunde */
+.card,#historySection,#choices{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .btn-app-reload,.page-jumps button,.bottom-actions button{transition:none!important}
+}
+</style>
 </head>
 <body>
 <main>
 <header>
   <div class="header-top">
     <div class="header-titles">
-      <h1>Servicebericht</h1>
+      <h1>Servicebericht <span class="sb-ver-pill">v6.0</span></h1>
       <div class="muted" id="appPlaceLine"></div>
     </div>
     <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">offline</button>
@@ -1275,7 +1639,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.0</span>
+      <span id="appCreditVer" class="app-ver">v6.0</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -6998,7 +7362,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.0";
+  const APP_VERSION=window.SB_APP_VERSION||"6.0";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
