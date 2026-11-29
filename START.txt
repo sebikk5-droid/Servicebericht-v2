@@ -1,5 +1,5 @@
-Servicebericht – aktualnie v7.0 (LOKAL / UI od zera – nie main).
-Gałąź cursor/lokal-v60-look-6ee9 – nowy wygląd zbudowany od zera. Na main zostaje v5.0 aż do „scal”.
+Servicebericht – aktualnie v7.1 (LOKAL / jasny UI – nie main).
+Gałąź cursor/lokal-v60-look-6ee9 – spokojny jasny wygląd. Na main zostaje v5.0 aż do „scal”.
 Kopia zapasowa v4.0: BACKUP_V4.0.zip (stan main przed scalam v5.0).
 Przywrócenie v4.0: rozpakować BACKUP_V4.0.zip i podmienić pliki apki.
 Kopia v3.87: BACKUP_V3.87.zip / tag backup-v3.87.
