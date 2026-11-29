@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v6.2">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.3">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v6.2</title>
+  <title>Servicebericht v6.3</title>
 <script>
-window.SB_APP_VERSION="6.2";
+window.SB_APP_VERSION="6.3";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1267,7 +1267,7 @@ select.is-nudge,input.is-nudge{
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style id="sb-orig-plus">
-/* v6.2 lokal – oryginał + nowoczesny polish (+ żółte to-check / czytelne czasy) */
+/* v6.3 lokal – czasy na systemowej czcionce */
 :root{
   --sb-bg:#e8eef6;
   --sb-ink:#0b1220;
@@ -1423,16 +1423,17 @@ select.to-check:focus,
   border-color:#e0b400!important;
   box-shadow:0 0 0 4px rgba(224,180,0,.28)!important;
 }
-/* Czasy – większe, czytelniejsze */
+/* Czasy – systemowa czcionka (jak oryginał), tylko większe i czytelniejsze */
 .daybox select.quarter-time,
 select.quarter-time{
-  font-size:18px!important;
-  font-weight:800!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif!important;
+  font-size:17px!important;
+  font-weight:600!important;
   font-variant-numeric:tabular-nums!important;
-  letter-spacing:.02em!important;
-  min-height:52px!important;
+  letter-spacing:0!important;
+  min-height:48px!important;
   line-height:1.2!important;
-  color:#0b1220!important;
+  color:#111!important;
   background:#fff!important;
   border:1px solid #c9d5e4!important;
   padding:10px 12px!important;
@@ -1441,7 +1442,18 @@ select.quarter-time{
 select.quarter-time.to-check{
   background:#fff3a3!important;
   border-color:#e0b400!important;
-  font-size:18px!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif!important;
+  font-size:17px!important;
+  font-weight:600!important;
+}
+.daybox input[data-k^="Pause"],
+.daybox input[data-calc],
+.daybox input[data-k^="Kilometer"],
+.daybox input[data-route-override]{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif!important;
+  font-size:16px!important;
+  font-weight:600!important;
+  font-variant-numeric:tabular-nums!important;
 }
 .daybox select.is-nudge,.daybox input.is-nudge,
 select.is-nudge,input.is-nudge{
@@ -1588,7 +1600,7 @@ button.clear{background:#e7eef6!important;color:var(--sb-ink)!important}
 <header>
   <div class="header-top">
     <div class="header-titles">
-      <h1>Servicebericht <span class="sb-ver-pill">v6.2</span></h1>
+      <h1>Servicebericht <span class="sb-ver-pill">v6.3</span></h1>
       <p class="sb-modern-sub">Schnell · klar · mobil</p>
       <div class="muted" id="appPlaceLine"></div>
     </div>
@@ -1597,7 +1609,7 @@ button.clear{background:#e7eef6!important;color:var(--sb-ink)!important}
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v6.2</span>
+      <span id="appCreditVer" class="app-ver">v6.3</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -7320,7 +7332,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"6.2";
+  const APP_VERSION=window.SB_APP_VERSION||"6.3";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
