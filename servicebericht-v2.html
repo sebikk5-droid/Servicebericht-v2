@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v7.0">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v8.0">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v7.0</title>
+  <title>Servicebericht v8.0</title>
 <script>
-window.SB_APP_VERSION="7.0";
+window.SB_APP_VERSION="8.0";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1269,133 +1269,154 @@ select.is-nudge,input.is-nudge{
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style id="sb-orig-plus">
-/* v7.0 lokal – nowoczesna apka od nowa (BACKUP_V6.9.zip = poprzedni wygląd) */
+/* v8.0 – apka zbudowana od zera (shell + design). Backup: BACKUP_V6.9.zip */
 :root{
-  --ink:#0b1220;
-  --mute:#66758b;
-  --line:#d7e0ec;
-  --card:#ffffff;
+  --ink:#07111f;
+  --mute:#5b6b80;
+  --line:#d5deea;
+  --card:#fff;
   --field:#eef3f9;
-  --brand:#0b4f7a;
-  --brand-deep:#083a5c;
-  --accent:#2f7dd1;
+  --brand:#0a4a73;
+  --brand-deep:#073552;
+  --accent:#2b7de9;
   --ok:#15803d;
   --bad:#b91c1c;
   --yellow:#fff3a3;
-  --bg:#e7eef7;
-  --radius:22px;
-  --ui:"Sora", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --time:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --radius:20px;
+  --ui:"Sora",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --time:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
 }
 html,body{
-  font-family:var(--ui)!important;
-  color:var(--ink)!important;
+  height:100%;height:100dvh;width:100%;margin:0;overflow:hidden;
+  font-family:var(--ui)!important;color:var(--ink)!important;
   background:
-    radial-gradient(1000px 480px at -10% -20%, rgba(47,125,209,.18), transparent 60%),
-    radial-gradient(800px 420px at 110% 0%, rgba(11,79,122,.12), transparent 55%),
-    linear-gradient(180deg, #f3f7fc 0%, var(--bg) 100%)!important;
+    radial-gradient(900px 420px at 0% -10%, rgba(43,125,233,.16), transparent 55%),
+    radial-gradient(700px 360px at 100% 0%, rgba(10,74,115,.12), transparent 50%),
+    #e8eef6!important;
 }
-header{
-  background:rgba(255,255,255,.9)!important;
-  border-bottom:1px solid rgba(11,79,122,.08)!important;
-  backdrop-filter:blur(16px)!important;
-  -webkit-backdrop-filter:blur(16px)!important;
-  box-shadow:0 10px 30px rgba(11,79,122,.05)!important;
-  padding:calc(14px + env(safe-area-inset-top)) 18px 14px!important;
+body{
+  position:fixed;inset:0;display:flex;flex-direction:column;min-height:0;
+  touch-action:none;
 }
-.header-top{align-items:center!important;gap:14px!important}
-h1{
-  font-family:var(--ui)!important;
-  font-size:clamp(24px, 6.5vw, 30px)!important;
-  font-weight:800!important;
-  letter-spacing:-.045em!important;
-  color:var(--brand)!important;
-  line-height:1.05!important;
+.sb-app{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%}
+.sb-chrome{
+  flex:0 0 auto;z-index:30;
+  background:rgba(255,255,255,.92);
+  border-bottom:1px solid rgba(10,74,115,.08);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 28px rgba(10,74,115,.06);
 }
-.sb-modern-sub{
-  display:block!important;
-  margin:6px 0 0!important;
-  font-size:12px!important;
-  font-weight:600!important;
-  color:var(--mute)!important;
-  letter-spacing:.01em!important;
+.sb-chrome header{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 8px!important;
+  margin:0!important;width:auto!important;
+  position:relative!important;z-index:1!important;
 }
+main>header{margin:0!important;width:auto!important}
+.sb-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sb-hero h1{
+  font-family:var(--ui)!important;font-weight:800!important;
+  font-size:clamp(26px,7vw,32px)!important;letter-spacing:-.045em!important;
+  margin:0!important;color:var(--brand)!important;text-transform:none!important;
+}
+.sb-hero-note{margin:5px 0 0;color:var(--mute);font-size:12.5px;font-weight:600}
+.sb-hero-side{display:flex;gap:8px;align-items:center}
 .sb-ver-pill{
-  display:inline-flex;align-items:center;
-  margin-left:8px;vertical-align:middle;
-  padding:4px 10px;border-radius:999px;
-  background:linear-gradient(135deg, var(--brand), var(--accent));
-  color:#fff;font-size:11px;font-weight:800;letter-spacing:.03em;
-  box-shadow:0 8px 18px rgba(47,125,209,.28);
+  display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;
+  background:linear-gradient(135deg,var(--brand),var(--accent));color:#fff;
+  font-size:11px;font-weight:800;letter-spacing:.03em;
+  box-shadow:0 8px 18px rgba(43,125,233,.28);margin-left:8px;vertical-align:middle;
   transform:translateY(-2px);
 }
-.muted,#appPlaceLine{color:var(--mute)!important;font-weight:600!important}
-.credit{color:#8b98ab!important;font-weight:600!important}
-.credit.is-current .app-ver{color:var(--ok)!important;font-weight:800!important}
+.credit{display:flex;align-items:center;gap:8px;color:#8a97a8!important;font-size:12px;font-weight:600;margin-top:8px;cursor:pointer}
+.credit.is-current .app-ver{color:var(--ok)!important;font-weight:800}
 .btn-app-reload{
-  width:40px!important;min-width:40px!important;height:40px!important;
-  border-radius:14px!important;background:var(--brand)!important;
-  box-shadow:0 8px 18px rgba(11,79,122,.2)!important;
+  width:40px!important;min-width:40px!important;height:40px!important;padding:0!important;
+  border:0!important;border-radius:14px!important;background:var(--brand)!important;color:#fff!important;
+  display:inline-flex!important;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px rgba(10,74,115,.22)!important;
 }
+.btn-app-reload svg{width:18px;height:18px;display:block}
 .token-status{
-  border-radius:999px!important;padding:9px 12px!important;
-  font-size:12px!important;font-weight:750!important;
-  text-transform:none!important;letter-spacing:0!important;
+  border:0!important;border-radius:999px!important;min-height:40px!important;padding:8px 12px!important;
+  font-size:12px!important;font-weight:750!important;text-transform:none!important;letter-spacing:0!important;
 }
 .token-status.is-on{background:#dcfce7!important;color:#14532d!important}
 .token-status.is-off{background:#ffedd5!important;color:#9a3412!important}
-
-/* Karty – nowoczesne, solidne, wyraźny odstęp */
+.muted,#appPlaceLine{color:var(--mute)!important;font-size:13px;font-weight:600}
+.sb-chrome .page-jumps,
+.page-jumps{
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;
+  transform:none!important;width:auto!important;max-width:100%!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  gap:8px!important;overflow-x:auto!important;padding:0 16px 12px!important;
+  pointer-events:auto!important;z-index:1!important;scrollbar-width:none;
+}
+.page-jumps::-webkit-scrollbar{display:none}
+.page-jumps button{
+  pointer-events:auto!important;flex:0 0 auto!important;
+  width:auto!important;min-width:72px!important;height:44px!important;
+  margin:0!important;padding:0 12px!important;border:0!important;border-radius:14px!important;
+  background:var(--brand)!important;color:#fff!important;
+  box-shadow:0 8px 18px rgba(10,74,115,.22)!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+  gap:6px!important;font-size:12px!important;font-weight:750!important;line-height:1!important;
+  text-transform:none!important;letter-spacing:0!important;
+}
+.page-jumps button svg{width:15px!important;height:15px!important}
+.page-jumps button.is-missing{background:#dc2626!important}
+html.is-iphone .page-jumps{display:flex!important}
+html.is-iphone main{padding-right:16px!important}
+@media (orientation:landscape){
+  html.is-iphone .page-jumps{display:flex!important;width:auto!important}
+  html.is-iphone .page-jumps button{width:auto!important;min-width:64px!important;height:40px!important}
+  html.is-iphone main{padding-right:16px!important}
+}
+main{
+  flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:14px 16px 18px!important;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box;
+}
 .card,#historySection,#choices{
   background:var(--card)!important;
-  border:1px solid rgba(11,79,122,.08)!important;
+  border:1px solid rgba(10,74,115,.08)!important;
   border-radius:var(--radius)!important;
-  box-shadow:0 12px 32px rgba(11,79,122,.08)!important;
+  box-shadow:0 12px 30px rgba(10,74,115,.07)!important;
+  padding:18px!important;margin:0 0 16px!important;
+  overflow:visible!important;position:relative;
+  transform:none!important;animation:none!important;
   backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  padding:18px!important;
-  margin:0 0 18px!important;
-  overflow:visible!important;
-  position:relative;
-  transform:none!important;
-  animation:none!important;
 }
-#historySection{z-index:8!important;margin-bottom:22px!important;isolation:isolate}
+#historySection{z-index:8!important;margin-bottom:20px!important;isolation:isolate}
 #historySection + .card{z-index:1!important}
 #historySection .history-search-box,#historySection .combo-box,#historyCombo{position:relative!important;z-index:9!important}
 #historySection .combo-results,#historySearchResults{
   z-index:90!important;background:#fff!important;border:1px solid var(--line)!important;
-  border-radius:16px!important;box-shadow:0 16px 36px rgba(15,23,42,.16)!important;
+  border-radius:14px!important;box-shadow:0 14px 34px rgba(15,23,42,.16)!important;
 }
-
 h2,#historySection h2,#choices h2,.remarks-page2-head h2{
-  font-family:var(--ui)!important;
-  font-size:18px!important;font-weight:800!important;
-  letter-spacing:-.03em!important;text-transform:none!important;
-  color:var(--brand)!important;
-  margin:0 0 14px!important;padding:0!important;
-  border-left:0!important;border-image:none!important;
+  font-family:var(--ui)!important;font-size:17px!important;font-weight:800!important;
+  letter-spacing:-.02em!important;text-transform:none!important;color:var(--brand)!important;
+  margin:0 0 14px!important;padding:0!important;border:0!important;border-image:none!important;
+  display:flex!important;align-items:baseline!important;gap:10px!important;
 }
+.sb-step{
+  font-size:11px;font-weight:800;color:var(--accent);background:#e8f1fc;
+  border-radius:8px;padding:3px 7px;letter-spacing:.04em;
+}
+.sb-lead{margin:-6px 0 14px;color:var(--mute);font-size:13px;font-weight:600}
 label,.field label,.choice-block > .choice-label,#pdfFields label{
-  color:var(--mute)!important;font-weight:700!important;
-  font-size:12.5px!important;letter-spacing:0!important;text-transform:none!important;
+  color:var(--mute)!important;font-weight:700!important;font-size:12.5px!important;
+  letter-spacing:0!important;text-transform:none!important;
 }
 input,select,textarea,.daybox input,.daybox select,.parts-table input{
-  background:var(--field)!important;
-  border:1px solid transparent!important;
-  border-radius:16px!important;
-  color:var(--ink)!important;
-  font-weight:600!important;
-  font-family:var(--ui)!important;
-  min-height:50px;
+  background:var(--field)!important;border:1px solid transparent!important;border-radius:14px!important;
+  color:var(--ink)!important;font-weight:600!important;font-family:var(--ui)!important;min-height:48px;
 }
 input:focus,select:focus,textarea:focus,.daybox input:focus,.daybox select:focus,.parts-table input:focus{
-  outline:none!important;background:#fff!important;
-  border-color:#93c5fd!important;
-  box-shadow:0 0 0 4px rgba(47,125,209,.16)!important;
+  outline:none!important;background:#fff!important;border-color:#93c5fd!important;
+  box-shadow:0 0 0 4px rgba(43,125,233,.15)!important;
 }
-
-/* żółte podświetlenia – nienaruszone */
 .daybox input.km-check,.daybox input.to-check,.daybox select.to-check,
 input.km-check,input.to-check,select.to-check,.daybox input.pause-rueck-check{
   background:var(--yellow)!important;border:1px solid #e0b400!important;color:#111!important;box-shadow:none!important;
@@ -1415,48 +1436,33 @@ input.km-check:focus,input.to-check:focus,select.to-check:focus,.daybox input.pa
   background:var(--yellow)!important;border-color:#e0b400!important;
 }
 .daybox select.is-nudge,.daybox input.is-nudge,select.is-nudge,input.is-nudge{
-  animation:reisezeitNudge .5s ease-in-out 4!important;
-  background:var(--yellow)!important;border-color:#e0b400!important;
+  animation:reisezeitNudge .5s ease-in-out 4!important;background:var(--yellow)!important;border-color:#e0b400!important;
 }
-.daybox{
-  background:linear-gradient(180deg,#f8fafc,#f1f5f9)!important;
-  border:1px solid var(--line)!important;border-radius:18px!important;
-}
+.daybox{background:#f7f9fc!important;border:1px solid var(--line)!important;border-radius:16px!important}
 .daybox .day-header h3,.daybox h3{color:var(--brand)!important;font-weight:800!important;font-family:var(--ui)!important}
 .sectiontitle{border-top-color:var(--line)!important;color:var(--brand)!important;font-weight:800!important}
-
 .history-file-btn,button.history-file-btn,label.history-file-btn{
-  border-radius:14px!important;font-weight:750!important;
-  height:42px!important;min-height:42px!important;padding:0 14px!important;font-size:13px!important;
+  border-radius:12px!important;font-weight:750!important;height:40px!important;min-height:40px!important;
+  padding:0 14px!important;font-size:13px!important;
 }
 #historySave.history-file-btn,#historySaveBottom,.btn-day-collapse,.day-actions .day-collapse,
 .sig-modal-done,.email-copy-btn,.email-pdf-btn,.pdf-preview-icon-btn,
 .btn-rueckfahrt-refresh,.btn-anfahrt-refresh,.parts-table-tools .parts-row-add,
 #remarksPage2Add,.machine-bar button,.pdf-preview-tabs button.is-on,
 #partsResults .parts-new-ok,#partsResults .parts-pick-edit{
-  background:var(--brand)!important;color:#fff!important;
-  box-shadow:0 10px 20px rgba(11,79,122,.2)!important;
+  background:var(--brand)!important;color:#fff!important;box-shadow:0 8px 18px rgba(10,74,115,.2)!important;
 }
 #historyDelete.history-file-btn,.day-actions .day-remove,
 .parts-table-tools .parts-row-clear,.parts-clear-ls,.parts-clear-art{
   background:#fee2e2!important;color:var(--bad)!important;box-shadow:none!important;
 }
-
-/* Auswahl – delikatne wcześniej, mocny kolor po wyborze */
 .choice-opt{
-  border-radius:14px!important;
-  background:#eef3f9!important;
-  border:1px solid transparent!important;
-  color:#1c1c1e!important;
-  min-height:44px!important;
-  padding:10px 14px!important;
-  font-weight:700!important;
+  border-radius:14px!important;background:#eef3f9!important;border:1px solid transparent!important;
+  color:#1c1c1e!important;min-height:44px!important;padding:10px 14px!important;font-weight:700!important;
 }
 .choice-opt:has(input:checked),.choice-opt.is-on{
-  background:var(--brand-deep)!important;
-  border-color:var(--brand-deep)!important;
-  color:#fff!important;
-  box-shadow:0 0 0 3px rgba(8,58,92,.2), 0 10px 20px rgba(8,58,92,.25)!important;
+  background:var(--brand-deep)!important;border-color:var(--brand-deep)!important;color:#fff!important;
+  box-shadow:0 0 0 3px rgba(7,53,82,.2),0 10px 20px rgba(7,53,82,.25)!important;
 }
 .choice-opt-wide:has(input:checked),.choice-opt-wide.is-on{
   background:#dbeafe!important;border-color:#1d4ed8!important;color:#1e3a8a!important;
@@ -1465,64 +1471,69 @@ input.km-check:focus,input.to-check:focus,select.to-check:focus,.daybox input.pa
 .choice-opt-wide:has(input:checked)::before,.choice-opt-wide.is-on::before{
   border-color:#1d4ed8!important;background:#1d4ed8!important;box-shadow:inset 0 0 0 3px #dbeafe!important;
 }
-
-.sig-preview{
-  border:1.5px dashed #cbd5e1!important;border-radius:18px!important;
-  background:linear-gradient(180deg,#fff,#f8fafc)!important;
-}
-.page-jumps button{
-  background:var(--brand)!important;border-radius:18px!important;
-  box-shadow:0 12px 24px rgba(11,79,122,.28)!important;
-}
-.page-jumps button.is-missing{background:#dc2626!important}
-
-/* dolny pasek jak nowoczesny dock */
-.bottom{
-  background:rgba(255,255,255,.88)!important;
-  border-top:1px solid rgba(11,79,122,.08)!important;
+.sig-preview{border:1.5px dashed #cbd5e1!important;border-radius:16px!important;background:#fff!important}
+.bottom,.sb-dock{
+  flex:0 0 auto;background:rgba(255,255,255,.92)!important;
+  border-top:1px solid rgba(10,74,115,.08)!important;
   box-shadow:0 -14px 36px rgba(15,23,42,.08)!important;
   backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
   padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important;gap:10px!important;
+  display:flex;flex-direction:column;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box;
 }
-.bottom-actions button,button.clear,button.go{
-  border-radius:16px!important;font-weight:750!important;min-height:48px!important;
-}
+.bottom-actions button,button.clear,button.go{border-radius:14px!important;font-weight:750!important;min-height:48px!important}
 button.clear{background:#e8eef6!important;color:var(--ink)!important}
-#historySaveBottom{
-  background:var(--brand)!important;color:#fff!important;
-  box-shadow:0 10px 22px rgba(11,79,122,.22)!important;
-}
-.email-copy-val{background:var(--field)!important;border-radius:14px!important}
-.parts-table{border-color:var(--line)!important;border-radius:18px!important;overflow:hidden}
+#historySaveBottom{background:var(--brand)!important;color:#fff!important;box-shadow:0 10px 22px rgba(10,74,115,.22)!important}
+.email-copy-val{background:var(--field)!important;border-radius:12px!important}
+.parts-table{border-color:var(--line)!important;border-radius:16px!important;overflow:hidden}
 .parts-table-head{background:#eaf2fa!important}
 .parts-table-head > div{color:var(--brand)!important}
-.parts-plus{background:var(--brand)!important;box-shadow:0 8px 16px rgba(11,79,122,.22)!important}
-#status{color:var(--mute)!important;font-weight:600!important}
+.parts-plus{background:var(--brand)!important}
+#status{color:var(--mute)!important;font-weight:600!important;margin:4px 2px 8px}
 </style>
 </head>
 <body>
-<main>
+<div class="sb-app">
+<div class="sb-chrome">
 <header>
-  <div class="header-top">
-    <div class="header-titles">
-      <h1>Servicebericht <span class="sb-ver-pill">v7.0</span></h1>
-      <p class="sb-modern-sub">Neu · modern · lokal</p>
+  <div class="sb-hero">
+    <div>
+      <h1>Servicebericht <span class="sb-ver-pill">v8.0</span></h1>
+      <p class="sb-hero-note">Nowa apka · lokal</p>
       <div class="muted" id="appPlaceLine"></div>
     </div>
-    <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">offline</button>
+    <div class="sb-hero-side">
+      <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">offline</button>
+      <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
+      </button>
+    </div>
   </div>
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v7.0</span>
+      <span id="appCreditVer" class="app-ver">v8.0</span>
     </span>
-    <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
-    </button>
   </div>
 </header>
+<nav class="page-jumps" aria-label="Seitenanfang, Bemerkungen, Tag 1 und Seitenende">
+  <button type="button" id="jumpPageTop" aria-label="Zum Anfang">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Anfang</span>
+  </button>
+  <button type="button" id="jumpPageText" aria-label="Zu den Bemerkungen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span>Text</span>
+  </button>
+  <button type="button" id="jumpPageEnd" aria-label="Zum Ende">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Ende</span>
+  </button>
+</nav>
+</div>
+<main>
 <section id="historySection" class="card">
-  <h2>Historie</h2>
+  <h2><span class="sb-step">01</span> Historie</h2>
+  <p class="sb-lead">Bericht suchen, öffnen oder speichern</p>
   <div class="history-bar">
     <div class="combo-box history-search-box" id="historyCombo">
       <div class="combo-field">
@@ -1540,7 +1551,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
     </div>
   </div>
 </section>
-<section class="card"><h2>Kunde</h2>
+<section class="card"><h2><span class="sb-step">02</span> Kunde</h2>
+<p class="sb-lead">Stammdaten für diesen Einsatz</p>
 <div class="firma-nr-row">
   <div class="combo-box" id="customerSearchBox">
     <label for="customerSearch">Firma</label>
@@ -1607,7 +1619,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
 <button type="button" id="companyIdentityEdit" hidden>Kundendaten ändern</button>
 </section>
 
-<section class="card"><h2>Maschine</h2>
+<section class="card"><h2><span class="sb-step">03</span> Maschine</h2>
+<p class="sb-lead">Angaben zur bearbeiteten Maschine</p>
 <div class="grid">
 <div class="machine-combo combo-box" id="manufacturerBox">
   <label for="manufacturer">Hersteller</label>
@@ -1650,7 +1663,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
 <p id="machineSaveHint" hidden>Ohne Nr. nicht möglich. Zuerst die Maschinennummer eintragen.</p>
 </section>
 
-<section class="card" id="remarksCard"><h2>Bemerkungen</h2>
+<section class="card" id="remarksCard"><h2><span class="sb-step">04</span> Bemerkungen</h2>
+<p class="sb-lead">Kurz und klar für den Bericht</p>
 <textarea id="remarks" placeholder="- Software-Update durchgeführt.&#10;- ..." autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="true"></textarea>
 <div class="remarks-page2-actions">
   <button type="button" id="remarksPage2Add">Bemerkungen-Seite hinzufügen</button>
@@ -1664,7 +1678,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
   <p class="remarks-page2-hint">Nur Bemerkungen – als zweites PDF (Blatt 2). Seite 1 bleibt der normale Servicebericht.</p>
   <textarea id="remarksPage2" placeholder="- Fortsetzung …&#10;- ..." autocomplete="off" autocorrect="on" autocapitalize="sentences" spellcheck="true"></textarea>
 </section>
-<section class="card"><h2>Ersatzteile</h2>
+<section class="card"><h2><span class="sb-step">05</span> Ersatzteile</h2>
+<p class="sb-lead">Lieferschein und Artikel</p>
 <div class="parts-box" id="partsBox">
   <textarea id="parts" hidden aria-hidden="true" tabindex="-1" autocomplete="off"></textarea>
   <div class="parts-table" id="partsTable" aria-label="Lieferschein und Artikel">
@@ -1689,7 +1704,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
 </div>
 </section>
 
-<section class="card"><h2>Reise- und Arbeitszeit</h2>
+<section class="card"><h2><span class="sb-step">06</span> Reise- und Arbeitszeit</h2>
+<p class="sb-lead">Zeiten und Kilometer</p>
 <div id="times"></div>
 <div class="grid" style="margin-top:12px">
 <div><label>Reisezeit gesamt</label><input id="travelTotal" readonly></div>
@@ -1700,7 +1716,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
 </section>
 
 <section id="choices" class="card">
-  <h2>Auswahl</h2>
+  <h2><span class="sb-step">07</span> Auswahl</h2>
+  <p class="sb-lead">Status und Art des Einsatzes</p>
 
   <div class="choice-block">
     <span class="choice-label">Betriebsbereitschaft</span>
@@ -1735,7 +1752,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
   </div>
 </section>
 
-<section class="card"><h2>Unterschrift</h2>
+<section class="card"><h2><span class="sb-step">08</span> Unterschrift</h2>
+<p class="sb-lead">Techniker und Kunde</p>
 <div class="grid">
   <div class="combo-box" id="techBox">
     <label for="tech">Techniker</label>
@@ -1767,7 +1785,7 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
 </section>
 <div id="status"></div>
 </main>
-<div class="bottom">
+<div class="bottom sb-dock">
   <div class="bottom-actions">
     <button class="clear" type="button" id="resetForm">Zurücksetzen</button>
     <button type="button" id="historySaveBottom">Historie speichern</button>
@@ -1792,20 +1810,8 @@ button.clear{background:#e8eef6!important;color:var(--ink)!important}
     <div class="email-copy-list" id="emailCopyList"></div>
   </div>
 </div>
-<nav class="page-jumps" aria-label="Seitenanfang, Bemerkungen, Tag 1 und Seitenende">
-  <button type="button" id="jumpPageTop" aria-label="Zum Anfang">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Anfang</span>
-  </button>
-  <button type="button" id="jumpPageText" aria-label="Zu den Bemerkungen">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-    <span>Text</span>
-  </button>
-  <button type="button" id="jumpPageEnd" aria-label="Zum Ende">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Ende</span>
-  </button>
-</nav>
+</div><!-- /.sb-app -->
+
 <script>
 (function(){
   const main=document.querySelector("main");
@@ -7237,7 +7243,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"7.0";
+  const APP_VERSION=window.SB_APP_VERSION||"8.0";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
