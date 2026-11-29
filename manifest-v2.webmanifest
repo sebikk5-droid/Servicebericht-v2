@@ -1,6 +1,6 @@
 {
-  "name": "Servicebericht v8.0",
-  "short_name": "SB v8.0",
+  "name": "Servicebericht v6.91",
+  "short_name": "SB v6.91",
   "start_url": "./v2.html?v=5.0",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-Servicebericht – lokal v8.0 (apka od zera; kopia v6.9: BACKUP_V6.9.zip; main v5.0).
+Servicebericht – lokal v6.91 (przywrócony wygląd v6.9; main v5.0).
 Kopia zapasowa v6.9: BACKUP_V6.9.zip (lokal przed nowym UI v7.0).
 Przywrócenie v6.9: rozpakować BACKUP_V6.9.zip i podmienić pliki apki.
 Kopia zapasowa v4.0: BACKUP_V4.0.zip (stan main przed scalam v5.0).
