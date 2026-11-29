@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v6.1">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.2">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v6.1</title>
+  <title>Servicebericht v6.2</title>
 <script>
-window.SB_APP_VERSION="6.1";
+window.SB_APP_VERSION="6.2";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1267,7 +1267,7 @@ select.is-nudge,input.is-nudge{
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style id="sb-orig-plus">
-/* v6.1 lokal – oryginał + nowoczesny polish */
+/* v6.2 lokal – oryginał + nowoczesny polish (+ żółte to-check / czytelne czasy) */
 :root{
   --sb-bg:#e8eef6;
   --sb-ink:#0b1220;
@@ -1395,6 +1395,67 @@ input:focus,select:focus,textarea:focus,.daybox input:focus,.daybox select:focus
   border-color:#9ec2ea!important;
   box-shadow:0 0 0 4px rgba(47,128,237,.16)!important;
 }
+/* KLUCZOWE: żółte podświetlenie Ankunft / Arbeitsende / km / Pause – nie nadpisywać */
+.daybox input.km-check,
+.daybox input.to-check,
+.daybox select.to-check,
+input.km-check,
+input.to-check,
+select.to-check,
+.daybox input.pause-rueck-check{
+  background:#fff3a3!important;
+  border:1px solid #e0b400!important;
+  color:#111!important;
+  box-shadow:0 0 0 2px rgba(224,180,0,.18)!important;
+}
+.daybox input.pause-rueck-check{
+  background:#ffe066!important;
+  border-color:#f0b400!important;
+}
+.daybox input.km-check:focus,
+.daybox input.to-check:focus,
+.daybox select.to-check:focus,
+input.km-check:focus,
+input.to-check:focus,
+select.to-check:focus,
+.daybox input.pause-rueck-check:focus{
+  background:#fff3a3!important;
+  border-color:#e0b400!important;
+  box-shadow:0 0 0 4px rgba(224,180,0,.28)!important;
+}
+/* Czasy – większe, czytelniejsze */
+.daybox select.quarter-time,
+select.quarter-time{
+  font-size:18px!important;
+  font-weight:800!important;
+  font-variant-numeric:tabular-nums!important;
+  letter-spacing:.02em!important;
+  min-height:52px!important;
+  line-height:1.2!important;
+  color:#0b1220!important;
+  background:#fff!important;
+  border:1px solid #c9d5e4!important;
+  padding:10px 12px!important;
+}
+.daybox select.quarter-time.to-check,
+select.quarter-time.to-check{
+  background:#fff3a3!important;
+  border-color:#e0b400!important;
+  font-size:18px!important;
+}
+.daybox select.is-nudge,.daybox input.is-nudge,
+select.is-nudge,input.is-nudge{
+  animation:reisezeitNudge .5s ease-in-out 4!important;
+  background:#fff3a3!important;
+  border-color:#e0b400!important;
+}
+.daybox .field label{
+  font-size:12.5px!important;
+  text-transform:none!important;
+  letter-spacing:0!important;
+  color:#334155!important;
+  font-weight:750!important;
+}
 .daybox{
   background:linear-gradient(180deg, #f7faff, #f2f6fb)!important;
   border:1px solid var(--sb-line)!important;
@@ -1405,7 +1466,14 @@ input:focus,select:focus,textarea:focus,.daybox input:focus,.daybox select:focus
   color:var(--sb-brand)!important;
   font-weight:800!important;
 }
-.sectiontitle{border-top-color:var(--sb-line)!important;color:var(--sb-brand)!important}
+.sectiontitle{
+  border-top-color:var(--sb-line)!important;
+  color:var(--sb-brand)!important;
+  font-family:var(--sb-display)!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  letter-spacing:.02em!important;
+}
 
 .history-actions{gap:8px!important}
 .history-file-btn,button.history-file-btn,label.history-file-btn{
@@ -1520,7 +1588,7 @@ button.clear{background:#e7eef6!important;color:var(--sb-ink)!important}
 <header>
   <div class="header-top">
     <div class="header-titles">
-      <h1>Servicebericht <span class="sb-ver-pill">v6.1</span></h1>
+      <h1>Servicebericht <span class="sb-ver-pill">v6.2</span></h1>
       <p class="sb-modern-sub">Schnell · klar · mobil</p>
       <div class="muted" id="appPlaceLine"></div>
     </div>
@@ -1529,7 +1597,7 @@ button.clear{background:#e7eef6!important;color:var(--sb-ink)!important}
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v6.1</span>
+      <span id="appCreditVer" class="app-ver">v6.2</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -7252,7 +7320,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"6.1";
+  const APP_VERSION=window.SB_APP_VERSION||"6.2";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
