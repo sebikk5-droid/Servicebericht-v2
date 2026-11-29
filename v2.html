@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.0">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.0">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.0</title>
+  <title>Servicebericht v6.0</title>
 <script>
-window.SB_APP_VERSION="5.0";
+window.SB_APP_VERSION="6.0";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1261,13 +1261,235 @@ select.is-nudge,input.is-nudge{
   flex:0 0 auto;font-size:13px;font-weight:700;color:#555;padding-bottom:11px;
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="sb-v6-theme">
+/* v6.0 Testoptik – lokal, bez zmian w logice formularza */
+:root{
+  --sb-ink:#142433;
+  --sb-muted:#5b6b7a;
+  --sb-brand:#16466f;
+  --sb-brand-deep:#0e2f4c;
+  --sb-brand-soft:#e4eef7;
+  --sb-accent:#2f7ab8;
+  --sb-surface:#ffffff;
+  --sb-surface-2:#f4f7fa;
+  --sb-line:#c9d5e1;
+  --sb-danger:#9b2c2c;
+  --sb-danger-soft:#f6e4e4;
+  --sb-ok:#1f7a45;
+  --sb-warn:#c48a00;
+  --sb-warn-soft:#fff1bf;
+  --sb-radius:14px;
+  --sb-radius-sm:10px;
+  --sb-font:"Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif;
+  --sb-display:"Outfit", "Avenir Next", "Segoe UI", sans-serif;
+  --sb-shadow:0 1px 0 rgba(20,36,51,.04), 0 8px 24px rgba(20,36,51,.06);
+}
+html,body{
+  font-family:var(--sb-font);
+  color:var(--sb-ink);
+  background:
+    radial-gradient(1200px 500px at 12% -8%, rgba(47,122,184,.16), transparent 55%),
+    radial-gradient(900px 420px at 100% 0%, rgba(22,70,111,.12), transparent 50%),
+    linear-gradient(180deg, #e8eef4 0%, #dfe7ef 42%, #d7e0ea 100%);
+}
+body{
+  background-attachment:fixed;
+}
+header{
+  background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(248,251,253,.94));
+  border-bottom:1px solid var(--sb-line);
+  backdrop-filter:saturate(1.1) blur(8px);
+  -webkit-backdrop-filter:saturate(1.1) blur(8px);
+}
+.header-top h1,
+h1{
+  font-family:var(--sb-display);
+  font-weight:750;
+  letter-spacing:-.02em;
+  color:var(--sb-brand-deep);
+  font-size:clamp(24px, 4.2vw, 30px);
+}
+.header-brand-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.app-build-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--sb-display);
+  font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--sb-brand);background:var(--sb-brand-soft);
+  border:1px solid #b7cce0;border-radius:8px;padding:4px 8px;
+}
+.muted,#appPlaceLine{color:var(--sb-muted)}
+.credit{color:#7a8794}
+.credit.is-current .app-ver{color:var(--sb-ok)}
+.btn-app-reload,
+.token-status.is-on,
+#historySave.history-file-btn,
+#historySaveBottom,
+.day-actions .day-collapse,
+.btn-day-collapse,
+.choice-opt:has(input:checked),
+.choice-opt.is-on,
+.sig-modal-done,
+.email-copy-btn,
+.email-pdf-btn,
+.btn-rueckfahrt-refresh,
+.btn-anfahrt-refresh,
+.parts-table-tools .parts-row-add,
+#remarksPage2Add,
+.machine-bar button,
+.pdf-preview-tabs button.is-on{
+  background:var(--sb-brand)!important;
+  border-color:var(--sb-brand)!important;
+  color:#fff!important;
+}
+.token-status.is-off{background:#8a96a3;color:#fff}
+.card{
+  background:var(--sb-surface);
+  border:1px solid rgba(201,213,225,.95);
+  border-radius:var(--sb-radius);
+  box-shadow:var(--sb-shadow);
+  padding:16px;
+  margin:12px 0;
+}
+.card > h2,
+#historySection h2,
+#choices h2{
+  font-family:var(--sb-display);
+  font-weight:700;
+  letter-spacing:-.01em;
+  color:var(--sb-brand-deep);
+  margin:0 0 12px;
+  font-size:16px;
+}
+label,
+.field label,
+.choice-block > .choice-label,
+#pdfFields label{
+  color:var(--sb-muted)!important;
+  font-weight:650!important;
+  letter-spacing:.01em;
+}
+input,select,textarea,
+.daybox input,.daybox select{
+  background:var(--sb-surface-2)!important;
+  border:1px solid var(--sb-line)!important;
+  border-radius:var(--sb-radius-sm)!important;
+  color:var(--sb-ink)!important;
+  transition:border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+input:focus,select:focus,textarea:focus,
+.daybox input:focus,.daybox select:focus{
+  outline:none;
+  border-color:var(--sb-accent)!important;
+  background:#fff!important;
+  box-shadow:0 0 0 3px rgba(47,122,184,.18);
+}
+input:read-only,textarea:read-only,input[readonly],textarea[readonly],
+.daybox input:read-only,.daybox input[readonly]{
+  background:#eef2f6!important;
+  color:#4a5866!important;
+}
+.daybox{
+  background:linear-gradient(180deg, #edf4fb 0%, #e4eef8 100%)!important;
+  border:1px solid #9fbad4!important;
+  border-radius:var(--sb-radius)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.65) inset!important;
+}
+.daybox .day-header h3{
+  font-family:var(--sb-display);
+  color:var(--sb-brand-deep)!important;
+}
+.sectiontitle{
+  border-top-color:#c2d3e4!important;
+  color:var(--sb-brand-deep);
+  font-family:var(--sb-display);
+}
+.choice-opt{
+  background:#eef2f6;
+  border-color:var(--sb-line);
+  border-radius:9px;
+  font-family:var(--sb-font);
+}
+.choice-opt-wide:has(input:checked),
+.choice-opt-wide.is-on{
+  background:var(--sb-brand-soft)!important;
+  border-color:#8fb0d2!important;
+  color:var(--sb-brand)!important;
+}
+.bottom{
+  background:rgba(255,255,255,.94);
+  border-top:1px solid var(--sb-line);
+  box-shadow:0 -10px 28px rgba(20,36,51,.08);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.bottom-actions button,
+.history-file-btn,button.history-file-btn{
+  border-radius:11px;
+  font-family:var(--sb-display);
+  font-weight:700;
+}
+#historyDelete.history-file-btn,
+.day-actions .day-remove,
+.parts-table-tools .parts-row-clear,
+.parts-clear-ls,.parts-clear-art{
+  background:var(--sb-danger-soft)!important;
+  color:var(--sb-danger)!important;
+}
+.daybox input.km-check,
+.daybox input.to-check,
+.daybox select.to-check,
+input.km-check,input.to-check,select.to-check{
+  background:var(--sb-warn-soft)!important;
+  border-color:var(--sb-warn)!important;
+}
+.sig-preview{
+  border:1.5px dashed #9eb4c8;
+  border-radius:12px;
+  background:linear-gradient(180deg,#fff,#f7fafc);
+}
+.sig-preview:hover{border-color:var(--sb-accent)}
+.parts-table{
+  border-color:var(--sb-line);
+  border-radius:12px;
+  overflow:hidden;
+}
+.combo-results{
+  border-color:var(--sb-line)!important;
+  border-radius:12px!important;
+  box-shadow:var(--sb-shadow)!important;
+}
+#status{color:var(--sb-muted);font-weight:600}
+#status.is-warn{color:var(--sb-danger)}
+@media (prefers-reduced-motion:no-preference){
+  .card{animation:sbCardIn .28s ease-out both}
+  .card:nth-of-type(2){animation-delay:.03s}
+  .card:nth-of-type(3){animation-delay:.06s}
+  .card:nth-of-type(4){animation-delay:.09s}
+}
+@keyframes sbCardIn{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .card{animation:none}
+  input,select,textarea{transition:none}
+}
+</style>
 </head>
 <body>
 <main>
 <header>
   <div class="header-top">
     <div class="header-titles">
-      <h1>Servicebericht</h1>
+      <div class="header-brand-row">
+        <h1>Servicebericht</h1>
+        <span class="app-build-badge" title="Lokal / Testoptik">v6.0 Test</span>
+      </div>
       <div class="muted" id="appPlaceLine"></div>
     </div>
     <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">offline</button>
@@ -1275,7 +1497,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.0</span>
+      <span id="appCreditVer" class="app-ver">v6.0</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -6998,7 +7220,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.0";
+  const APP_VERSION=window.SB_APP_VERSION||"6.0";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
