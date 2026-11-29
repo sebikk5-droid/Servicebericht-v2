@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v7.1">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v8.0">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v7.1</title>
+  <title>Servicebericht v8.0</title>
 <script>
-window.SB_APP_VERSION="7.1";
+window.SB_APP_VERSION="8.0";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1263,363 +1263,267 @@ select.is-nudge,input.is-nudge{
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,500;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
-<style id="sb-ui-clean">
-/* v7.1 – jasny, spokojny UI (iOS-like grouped forms). Lokal/test. */
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600;9..40,700;9..40,800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style id="sb-ui-layout8">
+/* v8.0 – nowy LAYOUT (nie tylko kolory). Lokal/test. */
 :root{
-  --bg:#f2f2f7;
-  --card:#ffffff;
-  --text:#1c1c1e;
-  --secondary:#8e8e93;
-  --sep:#c6c6c8;
-  --fill:#ffffff;
-  --fill-2:#eef0f4;
-  --blue:#007aff;
-  --blue-press:#0062cc;
-  --green:#34c759;
-  --red:#ff3b30;
-  --red-bg:#ffe5e3;
-  --orange-bg:#fff4e0;
-  --radius:14px;
-  --font:"Nunito Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bg:#eef2f4;
+  --ink:#12202a;
+  --mute:#5b6b75;
+  --line:#d5dee4;
+  --panel:#ffffff;
+  --soft:#e8eef2;
+  --accent:#0b6e4f;
+  --accent-2:#148f68;
+  --danger:#b42318;
+  --danger-bg:#fce8e6;
+  --warn:#b54708;
+  --font:"DM Sans", "Segoe UI", sans-serif;
+  --display:"Syne", "DM Sans", "Segoe UI", sans-serif;
 }
 html,body{
-  font-family:var(--font) !important;
-  color:var(--text) !important;
-  background:var(--bg) !important;
-  background-image:none !important;
+  font-family:var(--font)!important;color:var(--ink)!important;
+  background:var(--bg)!important;background-image:none!important;
 }
 body{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0;margin:0}
 
-/* Light large-title header */
-header{
-  flex:0 0 auto !important;
-  background:rgba(242,242,247,.92) !important;
-  border:0 !important;
-  border-bottom:1px solid rgba(60,60,67,.08) !important;
-  border-radius:0 !important;
-  box-shadow:none !important;
-  backdrop-filter:blur(20px) !important;
-  -webkit-backdrop-filter:blur(20px) !important;
-  padding:calc(8px + env(safe-area-inset-top)) 16px 10px !important;
-  margin:0 !important;
-  color:var(--text) !important;
+/* TOP */
+.ui-top, header.ui-top, header{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;border-radius:0!important;margin:0!important;
+  padding:calc(12px + env(safe-area-inset-top)) 18px 8px!important;
 }
 main>header{
-  width:100vw !important;
-  margin-left:calc(50% - 50vw) !important;
-  margin-right:calc(50% - 50vw) !important;
-  margin-top:0 !important;
-  margin-bottom:0 !important;
+  width:auto!important;margin:0!important;
 }
-.header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.header-brand-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand-mark{display:none !important}
-header h1, .header-top h1, h1{
-  font-family:var(--font) !important;
-  font-weight:800 !important;
-  font-size:28px !important;
-  letter-spacing:-.03em !important;
-  text-transform:none !important;
-  color:var(--text) !important;
-  margin:0 !important;
-  line-height:1.15 !important;
+.ui-top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ui-kicker{
+  margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--accent);
 }
+header h1, .ui-top h1, h1{
+  font-family:var(--display)!important;font-weight:700!important;
+  font-size:clamp(28px,6vw,36px)!important;letter-spacing:-.03em!important;
+  text-transform:none!important;color:var(--ink)!important;margin:0!important;line-height:1.05!important;
+}
+.ui-top-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.muted,#appPlaceLine{color:var(--mute)!important;font-size:13px;font-weight:600}
+.credit{color:var(--mute)!important;font-size:12px;margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.credit.is-current .app-ver{color:var(--accent)!important;font-weight:800}
 .app-build-badge{
-  font-size:11px;font-weight:700;letter-spacing:0;text-transform:none;
-  color:var(--blue);background:rgba(0,122,255,.1);
-  border:0;border-radius:10px;padding:4px 10px;
+  font-size:11px;font-weight:700;color:#fff;background:var(--accent);
+  border-radius:8px;padding:4px 8px;letter-spacing:0;text-transform:none;
 }
-.muted,#appPlaceLine{color:var(--secondary) !important;font-size:13px;font-weight:600;margin-top:2px}
-.credit{color:var(--secondary) !important;font-size:12px;margin-top:8px;display:flex;align-items:center;gap:8px}
-.credit.is-current .app-ver{color:var(--green) !important;font-weight:800}
 .btn-app-reload{
-  background:var(--fill-2) !important;color:var(--blue) !important;
-  border:0 !important;border-radius:10px !important;box-shadow:none !important;
-  width:34px !important;height:34px !important;min-width:34px !important;
+  background:var(--ink)!important;color:#fff!important;border:0!important;
+  border-radius:12px!important;width:40px!important;height:40px!important;min-width:40px!important;box-shadow:none!important;
 }
 .token-status{
-  border-radius:10px !important;min-height:28px !important;padding:4px 10px !important;
-  font-size:12px !important;font-weight:700 !important;letter-spacing:0;text-transform:none;
-  border:0 !important;
+  border-radius:10px!important;min-height:36px!important;padding:6px 10px!important;
+  font-size:12px!important;font-weight:700!important;border:0!important;text-transform:none;letter-spacing:0;
 }
-.token-status.is-on{background:rgba(52,199,89,.15) !important;color:#248a3d !important}
-.token-status.is-off{background:rgba(142,142,147,.16) !important;color:#636366 !important}
+.token-status.is-on{background:rgba(11,110,79,.12)!important;color:var(--accent)!important}
+.token-status.is-off{background:var(--soft)!important;color:var(--mute)!important}
+
+/* JUMP RAIL – w treść, poziomo (nie nakłada się na pola) */
+.page-jumps, .ui-jump-rail{
+  position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+  transform:none!important;width:auto!important;max-width:100%!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  gap:8px!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;
+  padding:4px 18px 12px!important;pointer-events:auto!important;z-index:5!important;
+  scrollbar-width:none;
+}
+.page-jumps::-webkit-scrollbar{display:none}
+.page-jumps button, .ui-jump-rail button{
+  pointer-events:auto!important;flex:0 0 auto!important;
+  width:auto!important;min-width:72px!important;height:44px!important;
+  padding:0 12px!important;border-radius:14px!important;
+  background:#fff!important;color:var(--ink)!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;
+  flex-direction:row!important;gap:6px!important;
+  font-size:12px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important;
+}
+.page-jumps button svg{width:16px!important;height:16px!important}
+.page-jumps button.is-missing{background:#fff1f0!important;border-color:#f5c2c0!important;color:var(--danger)!important}
+html.is-iphone .page-jumps{display:flex!important}
 
 main{
   flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  background:var(--bg) !important;
-  padding:12px max(14px, calc((100% - 760px) / 2)) 16px !important;
+  background:transparent!important;
+  padding:0 0 12px!important;
+}
+/* content column */
+main > .ui-panel,
+main > .card,
+main > section.card,
+main > #status{
+  margin-left:max(14px, calc((100% - 720px) / 2))!important;
+  margin-right:max(14px, calc((100% - 720px) / 2))!important;
 }
 
-/* Grouped white cards */
-.card{
-  background:var(--card) !important;
-  border:0 !important;
-  border-radius:var(--radius) !important;
-  box-shadow:none !important;
-  backdrop-filter:none !important;
-  padding:14px 14px 12px !important;
-  margin:0 0 12px !important;
+/* PANELS – nowa kompozycja */
+.ui-panel, main > .card, main > section.card, #choices.card, #historySection{
+  background:var(--panel)!important;border:1px solid var(--line)!important;
+  border-radius:22px!important;box-shadow:none!important;
+  padding:18px 16px!important;margin-top:0!important;margin-bottom:14px!important;
 }
-.card > h2,
+.ui-panel-head{margin-bottom:14px}
+.ui-panel-head h2,
+.ui-panel > .ui-panel-head h2,
+main > .card > h2,
 #historySection h2,
-#choices h2{
-  font-family:var(--font) !important;
-  font-weight:700 !important;
-  font-size:13px !important;
-  letter-spacing:.01em !important;
-  text-transform:uppercase !important;
-  color:var(--secondary) !important;
-  margin:2px 2px 12px !important;
-  padding:0 !important;
-  border:0 !important;
-  display:block !important;
+#choices h2,
+.ui-panel h2{
+  font-family:var(--display)!important;font-weight:700!important;
+  font-size:22px!important;letter-spacing:-.02em!important;
+  text-transform:none!important;color:var(--ink)!important;
+  margin:0 0 4px!important;padding:0!important;border:0!important;
 }
-.card > h2::before,
-#historySection h2::before,
-#choices h2::before{content:none !important;display:none !important}
+.ui-panel-sub{margin:0;color:var(--mute);font-size:13px;font-weight:600}
+.card > h2::before, #historySection h2::before, #choices h2::before{display:none!important;content:none!important}
+
+.ui-stack{display:flex;flex-direction:column;gap:16px}
+.ui-field-block{display:flex;flex-direction:column;gap:12px}
+.ui-field{display:flex;flex-direction:column;min-width:0}
+.firma-nr-row, .ui-meta-2, .ui-address{
+  display:grid!important;grid-template-columns:1fr!important;gap:12px!important;
+}
+@media(min-width:700px){
+  .firma-nr-row, .ui-meta-2{grid-template-columns:1.4fr .8fr!important}
+  .ui-address{grid-template-columns:1fr 1fr!important}
+}
+.ui-city-line{display:flex;align-items:flex-end;gap:8px}
+.ui-city-grow{flex:1;min-width:0}
+.kunde-icon-btn{
+  flex:0 0 48px!important;width:48px!important;height:48px!important;min-width:48px!important;
+  border-radius:14px!important;margin-bottom:1px;
+}
+.kunde-align{display:contents!important} /* legacy unused */
 
 label,.field label,.choice-block > .choice-label,#pdfFields label{
-  color:var(--secondary) !important;
-  font-weight:600 !important;
-  font-size:13px !important;
-  letter-spacing:0 !important;
-  text-transform:none !important;
-  margin:0 0 6px !important;
+  color:var(--mute)!important;font-weight:700!important;font-size:12px!important;
+  letter-spacing:0!important;text-transform:none!important;margin:0 0 6px!important;
 }
+input,select,textarea,.daybox input,.daybox select{
+  background:#fff!important;border:1px solid var(--line)!important;border-radius:14px!important;
+  color:var(--ink)!important;min-height:48px!important;padding:12px 14px!important;
+  font-size:16px!important;font-weight:600!important;box-shadow:none!important;
+}
+input:focus,select:focus,textarea:focus,.daybox input:focus,.daybox select:focus{
+  outline:none!important;border-color:var(--accent)!important;
+  box-shadow:0 0 0 4px rgba(11,110,79,.15)!important;background:#fff!important;
+}
+.row{display:grid;grid-template-columns:1fr;gap:12px!important;margin:12px 0!important}
+@media(min-width:700px){.row,.grid{grid-template-columns:1fr 1fr!important}}
 
-/* Soft rounded fields */
-input,select,textarea,
-.daybox input,.daybox select{
-  background:var(--fill-2) !important;
-  border:0 !important;
-  border-bottom:0 !important;
-  border-radius:12px !important;
-  color:var(--text) !important;
-  min-height:46px !important;
-  padding:12px 14px !important;
-  font-family:var(--font) !important;
-  font-size:16px !important;
-  font-weight:600 !important;
-  box-shadow:none !important;
-}
-input::placeholder,textarea::placeholder{color:#aeaeb2;font-weight:500}
-input:focus,select:focus,textarea:focus,
-.daybox input:focus,.daybox select:focus{
-  outline:none !important;
-  background:#fff !important;
-  box-shadow:0 0 0 3px rgba(0,122,255,.22) !important;
-  border:0 !important;
-}
-input:read-only,textarea:read-only,input[readonly],textarea[readonly],
-.daybox input:read-only,.daybox input[readonly]{
-  background:#e5e5ea !important;color:#636366 !important;
-}
-textarea{min-height:120px !important}
-.row{gap:10px !important;margin:10px 0 !important}
-
-.daybox{
-  background:var(--fill-2) !important;
-  border:0 !important;
-  border-radius:14px !important;
-  box-shadow:none !important;
-  padding:12px !important;
-}
-.daybox::before{content:none !important;display:none !important}
-.daybox .day-header h3{
-  font-family:var(--font) !important;
-  font-weight:800 !important;
-  letter-spacing:-.02em !important;
-  text-transform:none !important;
-  color:var(--text) !important;
-  font-size:17px !important;
-}
-.daybox input,.daybox select{background:#fff !important}
-.sectiontitle{
-  border-top:1px solid rgba(60,60,67,.12) !important;
-  font-family:var(--font) !important;
-  font-weight:700 !important;
-  letter-spacing:0 !important;
-  text-transform:none !important;
-  font-size:15px !important;
-  color:var(--text) !important;
-}
-
-.choice-opt{
-  background:var(--fill-2) !important;
-  border:0 !important;
-  border-radius:10px !important;
-  font-family:var(--font) !important;
-  font-weight:700 !important;
-  font-size:14px !important;
-  letter-spacing:0 !important;
-  text-transform:none !important;
-  color:var(--text) !important;
-  min-height:36px;padding:8px 12px;
-  box-shadow:none !important;
-}
-.choice-opt:has(input:checked),
-.choice-opt.is-on{
-  background:var(--blue) !important;
-  color:#fff !important;
-  box-shadow:none !important;
-}
-.choice-opt-wide:has(input:checked),
-.choice-opt-wide.is-on{
-  background:rgba(0,122,255,.12) !important;
-  color:var(--blue) !important;
-}
-
-/* Light bottom bar */
-.bottom{
-  flex:0 0 auto;
-  background:rgba(242,242,247,.94) !important;
-  border-top:1px solid rgba(60,60,67,.12) !important;
-  box-shadow:none !important;
-  backdrop-filter:blur(16px) !important;
-  -webkit-backdrop-filter:blur(16px) !important;
-  padding:8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
-  gap:8px !important;
-}
-.bottom-actions,
-.email-copy-row{
-  background:var(--card) !important;
-  border:0 !important;
-  box-shadow:none !important;
-  border-radius:14px !important;
-  padding:8px !important;
-  gap:8px !important;
-  margin:0 !important;
-}
-.email-copy-row{display:flex;align-items:center}
-.email-copy-val{
-  background:var(--fill-2) !important;border:0 !important;border-radius:10px !important;
-  color:var(--secondary) !important;font-weight:600;
-  min-height:40px;display:flex;align-items:center;padding:0 12px;
-}
-.bottom-actions button,
-.history-file-btn,button.history-file-btn,
-button.clear,button.go{
-  border-radius:12px !important;
-  font-family:var(--font) !important;
-  font-weight:750 !important;
-  letter-spacing:0 !important;
-  text-transform:none !important;
-  font-size:15px !important;
-  box-shadow:none !important;
-  min-height:44px;
-  border:0 !important;
-}
-button.clear{background:var(--fill-2) !important;color:var(--text) !important}
-
-#historySaveBottom,
-#historySave.history-file-btn,
-.day-actions .day-collapse,
-.btn-day-collapse,
-.sig-modal-done,
-.email-copy-btn,
-.email-pdf-btn,
-.btn-rueckfahrt-refresh,
-.btn-anfahrt-refresh,
-.parts-table-tools .parts-row-add,
-#remarksPage2Add,
-.machine-bar button,
-.pdf-preview-tabs button.is-on,
-.pdf-preview-icon-btn{
-  background:var(--blue) !important;
-  border-color:transparent !important;
-  color:#fff !important;
-  box-shadow:none !important;
-}
-.email-copy-btn,.email-pdf-btn,.pdf-preview-icon-btn,.email-copy-more{
-  border-radius:11px !important;
-}
+.ui-history-bar{display:flex;flex-direction:column;gap:12px}
+.ui-history-actions{display:flex;flex-wrap:wrap;gap:8px}
 .history-file-btn,button.history-file-btn{
-  height:34px;min-height:34px;padding:0 12px;font-size:13px;
-  background:var(--fill-2);color:var(--text);border-radius:10px;
-  text-transform:none;font-weight:700;letter-spacing:0;
+  height:40px!important;min-height:40px!important;padding:0 14px!important;
+  border-radius:12px!important;background:var(--soft)!important;color:var(--ink)!important;
+  font-size:13px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important;
 }
-#historyDelete.history-file-btn,
-.day-actions .day-remove,
-.parts-table-tools .parts-row-clear,
-.parts-clear-ls,.parts-clear-art{
-  background:var(--red-bg) !important;color:var(--red) !important;
-  border:0 !important;box-shadow:none !important;
+#historySave.history-file-btn,#historySaveBottom,.day-actions .day-collapse,.btn-day-collapse,
+.sig-modal-done,.email-copy-btn,.email-pdf-btn,.pdf-preview-icon-btn,.btn-rueckfahrt-refresh,.btn-anfahrt-refresh,
+.parts-table-tools .parts-row-add,#remarksPage2Add,.machine-bar button,.pdf-preview-tabs button.is-on,
+.choice-opt:has(input:checked),.choice-opt.is-on{
+  background:var(--accent)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important;
 }
-.daybox input.km-check,.daybox input.to-check,.daybox select.to-check,
-input.km-check,input.to-check,select.to-check{
-  background:var(--orange-bg) !important;
+#historyDelete.history-file-btn,.day-actions .day-remove,.parts-table-tools .parts-row-clear,.parts-clear-ls,.parts-clear-art{
+  background:var(--danger-bg)!important;color:var(--danger)!important;border:0!important;
 }
-.daybox input.pause-rueck-check{background:#ffe8a8 !important}
-.sig-preview{
-  border:1.5px dashed #c7c7cc !important;border-radius:14px !important;
-  background:#fff !important;box-shadow:none !important;
-}
-.sig-preview:hover,.sig-preview:focus{
-  border-color:var(--blue) !important;
-  box-shadow:0 0 0 3px rgba(0,122,255,.15) !important;
-}
-.parts-table{border:0 !important;border-radius:12px !important;background:var(--fill-2) !important;overflow:hidden}
-.combo-results{
-  border:0 !important;border-radius:14px !important;
-  box-shadow:0 12px 40px rgba(0,0,0,.18) !important;background:#fff !important;
-}
-#status{color:var(--secondary);font-weight:600;margin:8px 2px;font-size:13px}
-#status.is-warn{color:var(--red)}
 
-.page-jumps{gap:8px !important;width:48px !important}
-.page-jumps button{
-  width:48px !important;min-width:48px !important;height:50px !important;
-  border-radius:14px !important;
-  background:rgba(28,28,30,.88) !important;color:#fff !important;
-  border:0 !important;
-  box-shadow:0 8px 20px rgba(0,0,0,.2) !important;
-  font-family:var(--font) !important;font-weight:700 !important;
-  letter-spacing:0 !important;text-transform:none !important;
-  font-size:10px !important;backdrop-filter:blur(8px);
-}
-.page-jumps button:active{background:#000 !important}
-.page-jumps button.is-missing{background:var(--red) !important;color:#fff !important}
+.daybox{background:var(--soft)!important;border:1px solid var(--line)!important;border-radius:18px!important;padding:14px!important}
+.daybox::before{display:none!important}
+.daybox .day-header h3{font-family:var(--display)!important;font-size:18px!important;color:var(--ink)!important;text-transform:none!important}
+.daybox input,.daybox select{background:#fff!important}
 
-#sigModal{background:rgba(0,0,0,.35) !important}
-.sig-modal-top,.sig-modal-bottom{background:#fff !important;border-color:#e5e5ea !important}
-.sig-modal-done{border-radius:12px !important}
-.btn-day-collapse,.day-actions .day-collapse{border-radius:12px !important}
+.choice-opt{background:var(--soft)!important;border:1px solid transparent!important;border-radius:12px!important;text-transform:none!important;font-size:14px!important;font-weight:700!important}
+.choice-opt-wide:has(input:checked),.choice-opt-wide.is-on{background:rgba(11,110,79,.1)!important;color:var(--accent)!important}
 
-@media (prefers-reduced-motion:no-preference){
-  .card{animation:sbUp .28s ease-out both}
+.sig-grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.sig-grid{grid-template-columns:1fr 1fr}}
+.sig-preview{border:1.5px dashed #cbbfaf!important;border-radius:16px!important;background:#fff!important;min-height:110px}
+
+/* DOCK */
+.bottom, .ui-dock{
+  background:rgba(246,243,238,.94)!important;border-top:1px solid var(--line)!important;
+  box-shadow:none!important;backdrop-filter:blur(14px)!important;
+  padding:10px max(12px, calc((100% - 720px) / 2)) calc(10px + env(safe-area-inset-bottom))!important;
+  display:flex!important;flex-direction:column!important;gap:8px!important;
 }
-@keyframes sbUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.ui-dock-main, .bottom-actions{
+  display:flex!important;gap:8px!important;align-items:center!important;
+  background:#fff!important;border:1px solid var(--line)!important;border-radius:16px!important;padding:8px!important;
+}
+.ui-dock-mail, .email-copy-row{
+  display:flex!important;align-items:center!important;gap:8px!important;
+  background:#fff!important;border:1px solid var(--line)!important;border-radius:16px!important;padding:8px!important;
+}
+.email-copy-val{background:var(--soft)!important;border:0!important;border-radius:12px!important;color:var(--mute)!important}
+.bottom-actions button, .ui-dock-main button, button.clear, button.go{
+  border-radius:12px!important;font-weight:750!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;min-height:44px;border:0!important;box-shadow:none!important;
+}
+button.clear{background:var(--soft)!important;color:var(--ink)!important}
+#status{margin:8px max(14px, calc((100% - 720px) / 2));color:var(--mute);font-weight:600}
+
+/* kill old side padding for jump */
+html.is-iphone main{padding-right:0!important}
+@media (orientation:landscape){
+  html.is-iphone main{padding-right:0!important}
+  html.is-iphone .page-jumps{width:auto!important}
+  html.is-iphone .page-jumps button{width:auto!important;min-width:64px!important;height:40px!important}
+}
 </style>
 </head>
 <body>
 <main>
-<header>
-  <div class="header-top">
-    <div class="header-titles">
-      <div class="header-brand-row">
-        <h1>Servicebericht</h1>
-        <span class="app-build-badge" title="Lokal / Test">Test 7.1</span>
-      </div>
+<header class="ui-top">
+  <div class="ui-top-row">
+    <div class="ui-top-text">
+      <p class="ui-kicker">Maschinenservice · Lokal</p>
+      <h1>Servicebericht</h1>
       <div class="muted" id="appPlaceLine"></div>
     </div>
-    <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">Offline</button>
+    <div class="ui-top-actions">
+      <button type="button" id="tokenStatusBtn" class="token-status is-off" aria-label="Token">Offline</button>
+      <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
+      </button>
+    </div>
   </div>
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v7.1</span>
+      <span id="appCreditVer" class="app-ver">v8.0</span>
     </span>
-    <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
-    </button>
+    <span class="app-build-badge" title="Lokal / neuer Layout">Layout 8.0</span>
   </div>
 </header>
-<section id="historySection" class="card">
-  <h2>Historie</h2>
-  <div class="history-bar">
+
+<nav class="page-jumps ui-jump-rail" aria-label="Seitenanfang, Bemerkungen, Tag 1 und Seitenende">
+  <button type="button" id="jumpPageTop" aria-label="Zum Anfang">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Anfang</span>
+  </button>
+  <button type="button" id="jumpPageText" aria-label="Zu den Bemerkungen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span>Text</span>
+  </button>
+  <button type="button" id="jumpPageEnd" aria-label="Zum Ende">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Ende</span>
+  </button>
+</nav>
+
+
+<section id="historySection" class="ui-panel ui-history">
+  <div class="ui-panel-head">
+    <h2>Historie</h2>
+    <p class="ui-panel-sub">Bericht suchen, öffnen oder speichern</p>
+  </div>
+  <div class="history-bar ui-history-bar">
     <div class="combo-box history-search-box" id="historyCombo">
       <div class="combo-field">
         <input id="historySearch" type="text" placeholder="Suchen oder Bericht wählen" autocomplete="off">
@@ -1627,7 +1531,7 @@ input.km-check,input.to-check,select.to-check{
       </div>
       <div id="historySearchResults" class="combo-results" hidden></div>
     </div>
-    <div class="history-actions">
+    <div class="history-actions ui-history-actions">
       <button type="button" id="historySave" class="history-file-btn">Speichern</button>
       <label class="history-file-btn" for="historyFileInput">Öffnen</label>
       <input id="historyFileInput" type="file" accept=".json,.txt,text/plain,application/json,*/*">
@@ -1636,71 +1540,91 @@ input.km-check,input.to-check,select.to-check{
     </div>
   </div>
 </section>
-<section class="card"><h2>Kunde</h2>
-<div class="firma-nr-row">
-  <div class="combo-box" id="customerSearchBox">
-    <label for="customerSearch">Firma</label>
-    <div class="combo-field">
-      <input id="customerSearch" type="text" placeholder="Suchen oder Kunde wählen" autocomplete="off" style="width:100%">
-      <button type="button" class="combo-clear" id="customerClear" aria-label="Auswahl löschen">×</button>
-    </div>
-    <div id="customerSearchResults" class="combo-results"></div>
+
+<section class="ui-panel ui-kunde">
+  <div class="ui-panel-head">
+    <h2>Kunde</h2>
+    <p class="ui-panel-sub">Stammdaten für diesen Einsatz</p>
   </div>
-  <div>
-    <label for="kundennummer">Kundennummer</label>
-    <div class="kunde-nr-field" id="kundennummerField">
-      <input id="kundennummer" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Nr.">
+
+  <div class="ui-stack">
+    <div class="ui-field-block firma-nr-row">
+      <div class="combo-box" id="customerSearchBox">
+        <label for="customerSearch">Firma</label>
+        <div class="combo-field">
+          <input id="customerSearch" type="text" placeholder="Suchen oder Kunde wählen" autocomplete="off" style="width:100%">
+          <button type="button" class="combo-clear" id="customerClear" aria-label="Auswahl löschen">×</button>
+        </div>
+        <div id="customerSearchResults" class="combo-results"></div>
+      </div>
+      <div class="ui-field">
+        <label for="kundennummer">Kundennummer</label>
+        <div class="kunde-nr-field" id="kundennummerField">
+          <input id="kundennummer" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Nr.">
+        </div>
+        <button type="button" id="kundennummerSave" hidden>Merken</button>
+        <span id="kundennummerSaveOk" title="Gespeichert" aria-hidden="true">✓</span>
+      </div>
     </div>
-    <button type="button" id="kundennummerSave" hidden>Merken</button>
-    <span id="kundennummerSaveOk" title="Gespeichert" aria-hidden="true">✓</span>
+
+    <select id="company" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true"><option value="">— Firma auswählen —</option></select>
+
+    <div id="customerRouteBar" class="customer-route-bar" hidden>
+      <p id="customerRouteLabel">In der Liste: noch ohne km / Reisezeit</p>
+      <button type="button" id="companyRouteEdit">km / Reisezeit ändern</button>
+    </div>
+
+    <div class="ui-field-block ui-address">
+      <div class="ui-field"><label>Straße</label><input id="street"></div>
+      <div class="ui-field ui-city-line">
+        <div class="ui-city-grow"><label>PLZ, Ort</label><input id="city"></div>
+        <button type="button" id="addressMapsBtn" class="email-copy-btn kunde-icon-btn" disabled aria-label="Adresse an Google Maps übergeben" title="Adresse an Google Maps übergeben">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="ui-field-block ui-meta-2">
+      <div class="ui-field"><label>Ansprechpartner</label><input id="contact"></div>
+      <div class="ui-field"><label>Einsatzdatum</label><input id="date" type="date"></div>
+    </div>
+
+    <div class="ui-field-block">
+      <div class="blatt-row">
+        <div>
+          <label for="blattNr">Blatt</label>
+          <input id="blattNr" inputmode="numeric" pattern="[0-9]*" placeholder="1" value="1" autocomplete="off">
+        </div>
+        <span class="blatt-von-word">von</span>
+        <div>
+          <label for="blattVon">Blättern</label>
+          <input id="blattVon" inputmode="numeric" pattern="[0-9]*" placeholder="1" value="1" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="email-save-row ui-field-block">
+      <div class="combo-box" id="customerEmailBox">
+        <label for="customerEmail">E-Mail</label>
+        <div class="combo-field">
+          <input id="customerEmail" type="text" inputmode="email" autocomplete="off" placeholder="E-Mail">
+          <button type="button" class="combo-more" id="customerEmailMore" hidden aria-label="E-Mails anzeigen" title="Weitere E-Mails">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="combo-clear" id="customerEmailClear" aria-label="E-Mail löschen">×</button>
+        </div>
+        <div id="customerEmailResults" class="combo-results"></div>
+      </div>
+      <button type="button" id="emailSave" hidden>E-Mail merken</button>
+      <span id="emailSaveOk" title="Gespeichert" aria-label="Gespeichert">✓</span>
+    </div>
+
+    <div class="machine-bar">
+      <button type="button" id="companySave" hidden>Zur Kundenliste hinzufügen</button>
+    </div>
+    <p id="companyCloudStatus" class="company-cloud-status" role="status" hidden></p>
+    <button type="button" id="companyIdentityEdit" hidden>Kundendaten ändern</button>
   </div>
-</div>
-<select id="company" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true"><option value="">— Firma auswählen —</option></select>
-<div id="customerRouteBar" class="customer-route-bar" hidden>
-  <p id="customerRouteLabel">In der Liste: noch ohne km / Reisezeit</p>
-  <button type="button" id="companyRouteEdit">km / Reisezeit ändern</button>
-</div>
-<div class="kunde-align">
-  <div><label>Straße</label><input id="street"></div>
-  <div><label>PLZ, Ort</label><input id="city"></div>
-  <button type="button" id="addressMapsBtn" class="email-copy-btn kunde-icon-btn" disabled aria-label="Adresse an Google Maps übergeben" title="Adresse an Google Maps übergeben">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-  </button>
-  <div><label>Ansprechpartner</label><input id="contact"></div>
-  <div><label>Einsatzdatum</label><input id="date" type="date"></div>
-  <span class="kunde-icon-slot" aria-hidden="true"></span>
-  <div class="blatt-row">
-    <div>
-      <label for="blattNr">Blatt</label>
-      <input id="blattNr" inputmode="numeric" pattern="[0-9]*" placeholder="1" value="1" autocomplete="off">
-    </div>
-    <span class="blatt-von-word">von</span>
-    <div>
-      <label for="blattVon">Blättern</label>
-      <input id="blattVon" inputmode="numeric" pattern="[0-9]*" placeholder="1" value="1" autocomplete="off">
-    </div>
-  </div>
-</div>
-<div class="email-save-row">
-  <div class="combo-box" id="customerEmailBox">
-    <label for="customerEmail">E-Mail</label>
-    <div class="combo-field">
-      <input id="customerEmail" type="text" inputmode="email" autocomplete="off" placeholder="E-Mail">
-      <button type="button" class="combo-more" id="customerEmailMore" hidden aria-label="E-Mails anzeigen" title="Weitere E-Mails">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <button type="button" class="combo-clear" id="customerEmailClear" aria-label="E-Mail löschen">×</button>
-    </div>
-    <div id="customerEmailResults" class="combo-results"></div>
-  </div>
-  <button type="button" id="emailSave" hidden>E-Mail merken</button>
-  <span id="emailSaveOk" title="Gespeichert" aria-label="Gespeichert">✓</span>
-</div>
-<div class="machine-bar">
-  <button type="button" id="companySave" hidden>Zur Kundenliste hinzufügen</button>
-</div>
-<p id="companyCloudStatus" class="company-cloud-status" role="status" hidden></p>
-<button type="button" id="companyIdentityEdit" hidden>Kundendaten ändern</button>
 </section>
 
 <section class="card"><h2>Maschine</h2>
@@ -1863,14 +1787,14 @@ input.km-check,input.to-check,select.to-check{
 </section>
 <div id="status"></div>
 </main>
-<div class="bottom">
-  <div class="bottom-actions">
+<div class="bottom ui-dock">
+  <div class="ui-dock-main">
     <button class="clear" type="button" id="resetForm">Zurücksetzen</button>
     <button type="button" id="historySaveBottom">Historie speichern</button>
     <span id="historyActionOkBottom" class="history-action-ok" aria-hidden="true"></span>
     <button class="go" id="generate" hidden>PDF erstellen & speichern</button>
   </div>
-  <div class="email-copy-row" id="emailCopyRow">
+  <div class="email-copy-row ui-dock-mail" id="emailCopyRow">
     <div class="email-copy-val is-empty" id="emailCopyVal" role="status">Keine E-Mail</div>
     <button type="button" class="email-copy-more" id="emailCopyMore" hidden aria-label="E-Mail wählen" title="Weitere E-Mails">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1888,20 +1812,6 @@ input.km-check,input.to-check,select.to-check{
     <div class="email-copy-list" id="emailCopyList"></div>
   </div>
 </div>
-<nav class="page-jumps" aria-label="Seitenanfang, Bemerkungen, Tag 1 und Seitenende">
-  <button type="button" id="jumpPageTop" aria-label="Zum Anfang">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Anfang</span>
-  </button>
-  <button type="button" id="jumpPageText" aria-label="Zu den Bemerkungen">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-    <span>Text</span>
-  </button>
-  <button type="button" id="jumpPageEnd" aria-label="Zum Ende">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span>Ende</span>
-  </button>
-</nav>
 <script>
 (function(){
   const main=document.querySelector("main");
@@ -7333,7 +7243,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"7.1";
+  const APP_VERSION=window.SB_APP_VERSION||"8.0";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
