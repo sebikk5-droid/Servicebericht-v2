@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.0">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v5.1">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.0</title>
+  <title>Servicebericht v5.1</title>
 <script>
-window.SB_APP_VERSION="5.0";
+window.SB_APP_VERSION="5.1";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1275,7 +1275,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.0</span>
+      <span id="appCreditVer" class="app-ver">v5.1</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -4184,8 +4184,8 @@ function setRemarksPage2Visible(on){
     const ta=$("remarksPage2");
     if(ta) ta.value="";
   }
-  try{ if($("blattVon")) $("blattVon").value=on ? "2" : "1"; }catch(e){}
-  try{ if($("blattNr")) $("blattNr").value="1"; }catch(e){}
+  // Blatt / Blättern nie nadpisywać – użytkownik ustawia ręcznie; Vorschau/PDF
+  // ma czytać wartości z pól, nie wymuszać 1/2.
   if(was!==!!on && typeof window.invalidateStashedPdf==="function")
     window.invalidateStashedPdf();
 }
@@ -4198,6 +4198,12 @@ function bindRemarksPage2Ui(){
     add.addEventListener("click",function(e){
       e.preventDefault();
       setRemarksPage2Visible(true);
+      // Podpowiedź tylko przy pierwszym włączeniu strony 2, jeśli nadal domyślne 1.
+      try{
+        const bv=$("blattVon");
+        const cur=String(bv?.value||"").trim();
+        if(bv && (!cur || cur==="1")) bv.value="2";
+      }catch(err){}
       try{ $("remarksPage2")?.focus(); }catch(err){}
       const s=$("status");
       if(s) s.textContent="Bemerkungen-Seite 2 aktiv – PDF hat 2 Seiten in einer Datei.";
@@ -5613,11 +5619,11 @@ setIf(form,"Name Servicetechniker",$("tech").value);
 setIf(form,"Name Unterschrift Kunde",$("customersign").value);
 const twoPdfs=typeof remarksPage2Enabled==="function" && remarksPage2Enabled();
 const bemerkungLeftover=wrapIntoFields(form,BEMERKUNG_PDF_FIELDS,$("remarks").value,pdfFitFont)||[];
-const totalBlatt=twoPdfs ? 2 : 1;
 const blattNrUi=String($("blattNr")?.value||"").trim()||"1";
+const blattVonUi=String($("blattVon")?.value||"").trim()||(twoPdfs ? "2" : "1");
 setFit(form,"Text2", blattNrUi, 8);
-setFit(form,"Text3", String(totalBlatt), 8);
-try{ if($("blattVon")) $("blattVon").value=String(totalBlatt); }catch(e){}
+setFit(form,"Text3", blattVonUi, 8);
+// Nie nadpisuj pól Blatt/Blättern w formularzu przy Vorschau/PDF.
 {
   const partsText=(typeof window.syncPartsTextFromTable==="function")
     ? window.syncPartsTextFromTable()
@@ -5787,7 +5793,7 @@ if(twoPdfs){
     einsatzdatum:typeof pdfDate==="function" ? pdfDate($("einsatzdatum")?.value||$("date")?.value||"") : ($("einsatzdatum")?.value||""),
     kundennr:$("kundennummer")?.value||"",
     blattNr:"2",
-    blattVon:"2",
+    blattVon:String($("blattVon")?.value||"").trim()||"2",
     betIo:bet==="io",
     betBed:bet==="bedingt",
     betNicht:bet==="nicht",
@@ -6998,7 +7004,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.0";
+  const APP_VERSION=window.SB_APP_VERSION||"5.1";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
