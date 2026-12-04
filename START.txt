@@ -1,8 +1,7 @@
-Servicebericht – aktualnie v5.0 (main).
-Kopia zapasowa v4.0: BACKUP_V4.0.zip (stan main przed scalam v5.0).
-Przywrócenie v4.0: rozpakować BACKUP_V4.0.zip i podmienić pliki apki.
-Kopia v3.87: BACKUP_V3.87.zip / tag backup-v3.87.
-Kopia v3.08: BACKUP_V3.08.zip (starsza).
+Servicebericht – aktualnie v6.0 (wygląd only; logika = v5.0).
+Kopia zapasowa v5.0: BACKUP_V5.0.zip (stan main przed wyglądem v6.0).
+Przywrócenie v5.0: rozpakować BACKUP_V5.0.zip i podmienić pliki apki.
+TYLKO WYGLĄD – bez zmiany opcji i zasady działania względem v5.0.
 
 Servicebericht – V27.6.50
 Date fix:
