@@ -1,4 +1,5 @@
-Servicebericht – aktualnie v5.0 (main).
+Servicebericht – aktualnie v5.1 (main).
+Fix: Blatt/Blättern nie wraca do 1 przy Vorschau.
 Kopia zapasowa v4.0: BACKUP_V4.0.zip (stan main przed scalam v5.0).
 Przywrócenie v4.0: rozpakować BACKUP_V4.0.zip i podmienić pliki apki.
 Kopia v3.87: BACKUP_V3.87.zip / tag backup-v3.87.
