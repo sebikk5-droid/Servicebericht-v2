@@ -1,4 +1,5 @@
-Servicebericht – aktualnie v5.4 (main).
+Servicebericht – aktualnie v5.5 (main).
+Fix: Pause Rückfahrt (np. 45) doliczana do jazdy / PDF także przy 0 km / 0 Min.
 Fix: 0 km / 0 Reisezeit nie trafia na PDF.
 Fix: Speichern Anfahrt działa za pierwszym tapnięciem (iPad).
 Fix: okno Anfahrt nad klawiaturą; 0 km / 0 Min dozwolone.

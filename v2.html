@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.4">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v5.5">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.4</title>
+  <title>Servicebericht v5.5</title>
 <script>
-window.SB_APP_VERSION="5.4";
+window.SB_APP_VERSION="5.5";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1291,7 +1291,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.4</span>
+      <span id="appCreditVer" class="app-ver">v5.5</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -2125,9 +2125,12 @@ function anfahrtClockSpan(d){
   return drive+anfahrtPauseMin(d);
 }
 function rueckfahrtClockSpan(d){
+  // Brutto: jazda + Pause. Przy 0 Min jazdy sama Pause (np. 45) nadal
+  // wydłuża RZende – praca do 16:00 → Ankunft 16:45.
   const drive=travelMinutesForDay(d,"back");
-  if(!drive) return 0;
-  return drive+rueckfahrtPauseMin(d);
+  const pause=rueckfahrtPauseMin(d);
+  if(!drive && !pause) return 0;
+  return drive+pause;
 }
 function setClock(el,t){
   if(!el) return;
@@ -2406,7 +2409,8 @@ function refillAnfahrtAuto(d){
 function syncReturnArrivalFromDeparture(d){
   const box=dayBoxEl(d);
   if(!box || rueckfahrtOff(box)) return;
-  if(Number(d)>1 && !travelMinutesForDay(d,"back")) return;
+  // Tag 2+: bez listowej jazdy nadal sync, gdy jest Pause (0 km / 0 Min + 45 Pause).
+  if(Number(d)>1 && !travelMinutesForDay(d,"back") && !rueckfahrtPauseMin(d)) return;
   const backRow=d*2;
   const b1=box.querySelector(`[data-k="RZstart${backRow}"]`);
   const b2=box.querySelector(`[data-k="RZende${backRow}"]`);
@@ -2451,6 +2455,8 @@ function syncWorkEndToReturnStart(d){
   setClock(abreise,t);
   abreise.dataset.manual="0";
   abreise.removeAttribute("data-manual");
+  // Najpierw Abreise (żeby Pause-Default 45 zadziałał), potem Span z Pause.
+  if(typeof markReturnPauseToCheck==="function") markReturnPauseToCheck(box);
   const span=rueckfahrtClockSpan(d);
   if(ankunft && span && (Number(d)===1 || !filledTime(ankunft.value) || ankunft.dataset.linked==="1")){
     setClock(ankunft,addMinutesToTime(t,span));
@@ -2592,7 +2598,8 @@ function syncReturnPauseFromDay(box){
   back.value=String(next);
   back.dataset.pauseManual="0";
   back.dataset.syncing="";
-  if(Number(d)===1 || travelMinutesForDay(d,"back")>0) syncReturnArrivalFromDeparture(d);
+  // Także przy 0 Min jazdy, gdy Pause > 0 (np. 45 → Ankunft = Abreise + Pause).
+  if(Number(d)===1 || travelMinutesForDay(d,"back")>0 || next>0) syncReturnArrivalFromDeparture(d);
 }
 function clearCheckHighlight(el){
   if(!el || !el.classList) return;
@@ -2981,16 +2988,18 @@ document.getElementById("times").addEventListener("change",function(e){
   const row=parseInt(m[2],10);
   const d=Math.ceil(row/2);
   const dayBox=dayBoxEl(d);
-  if(el.value && dayBox) markReturnPauseToCheck(dayBox);
+  // AZende: Pause dopiero po ustawieniu Abreise w syncWorkEndToReturnStart
+  // (wcześniejszy mark wyczyściłby Pause przy jeszcze pustym Rückfahrt).
+  if(el.value && dayBox && m[1]!=="AZende") markReturnPauseToCheck(dayBox);
   const outRow=d*2-1, backRow=d*2;
   const field=(name,n)=>dayBox?.querySelector(`[data-k="${name}${n}"]`);
   const outMin=anfahrtClockSpan(d);
   const backMin=travelMinutesForDay(d,"back");
-  if(!outMin && !backMin) return;
+  const backSpan=rueckfahrtClockSpan(d);
+  if(!outMin && !backSpan) return;
 
   const a1=field("RZstart",outRow), a2=field("RZende",outRow);
   const b1=field("RZstart",backRow), b2=field("RZende",backRow);
-  const backSpan=rueckfahrtClockSpan(d);
   const free=dayDropsListRoute(d);
 
   if(el.value===""){
@@ -3000,7 +3009,7 @@ document.getElementById("times").addEventListener("change",function(e){
       if(el===a2 && a1.value) setClock(a2,addMinutesToTime(a1.value,outMin));
       else if(el===a1 && a2.value) setClock(a1,addMinutesToTime(a2.value,-outMin));
     }
-    if(!free && row===backRow && b1 && b2 && backMin && !rueckfahrtOff(dayBox)){
+    if(!free && row===backRow && b1 && b2 && backSpan && !rueckfahrtOff(dayBox)){
       if(el===b2 && b1.value) setClock(b2,addMinutesToTime(b1.value,backSpan));
       else if(el===b1 && b2.value) setClock(b1,addMinutesToTime(b2.value,-backSpan));
     }
@@ -3024,7 +3033,7 @@ document.getElementById("times").addEventListener("change",function(e){
 
   if(row===backRow && el.value) restoreRueckfahrtAuto(dayBox);
 
-  if(row===backRow && backMin && !rueckfahrtOff(dayBox)){
+  if(row===backRow && backSpan && !rueckfahrtOff(dayBox)){
     if(el===b1 && b1.value && b2 && (!free || !filledTime(b2.value))) setClock(b2,addMinutesToTime(b1.value,backSpan));
     else if(el===b2 && b2.value && b1 && (!free || !filledTime(b1.value))) setClock(b1,addMinutesToTime(b2.value,-backSpan));
 
@@ -3957,20 +3966,20 @@ function applyCustomerRouteDay(d, opts){
   const minPh=listed ? String(Math.round(Number(r.minutes)||0)) : "z. B. 90";
   if(outOverride && outOverride.value==="") outOverride.placeholder=minPh;
   if(backOverride && backOverride.value==="") backOverride.placeholder=minPh;
-  if(r.minutes>0){
-    const outTime=outOverride && outOverride.value!=="" ? Math.max(0,parseInt(outOverride.value,10)||0) : r.minutes;
-    const backTime=backOverride && backOverride.value!=="" ? Math.max(0,parseInt(backOverride.value,10)||0) : r.minutes;
-    const outSpan=outTime+pauseMinutes(box.querySelector(`[data-k="PauseRZ${2*d-1}"]`)?.value||"0");
-
-    if(!skipOut && a1 && a2){
+  const outTime=outOverride && outOverride.value!=="" ? Math.max(0,parseInt(outOverride.value,10)||0) : r.minutes;
+  const backTime=backOverride && backOverride.value!=="" ? Math.max(0,parseInt(backOverride.value,10)||0) : r.minutes;
+  const pauseMin=pauseR ? pauseMinutes(pauseR.value||"0") : 0;
+  // Także 0 Min jazdy + Pause (np. 45): wydłuż Rückfahrt-zegary.
+  if(outTime>0 || backTime>0 || pauseMin>0){
+    if(outTime>0 && !skipOut && a1 && a2){
+      const outSpan=outTime+pauseMinutes(box.querySelector(`[data-k="PauseRZ${2*d-1}"]`)?.value||"0");
       if(a2.value) setClock(a1,addMinutesToTime(a2.value,-outSpan));
       else if(a1.value) setClock(a2,addMinutesToTime(a1.value,outSpan));
     }
 
-    if(!skipBack){
-      const pauseMin=pauseR ? pauseMinutes(pauseR.value||"0") : 0;
+    if(!skipBack && (backTime>0 || pauseMin>0)){
       const rueckfahrtGesamt=backTime+pauseMin;
-      if(b1 && b2){
+      if(rueckfahrtGesamt>0 && b1 && b2){
         if(b2.value) setClock(b1,addMinutesToTime(b2.value,-rueckfahrtGesamt));
         else if(b1.value) setClock(b2,addMinutesToTime(b1.value,rueckfahrtGesamt));
       }
@@ -4639,7 +4648,8 @@ function bindTimeInputs(){
       const m=key.match(/^(RZstart|RZende|AZstart|AZende)(\d+)$/);
       const row=m?parseInt(m[2],10):0;
       const d=row?Math.ceil(row/2):(Number.isFinite(boxDay)?boxDay:1);
-      if(m && el.value && box) markReturnPauseToCheck(box);
+      // AZende: Pause dopiero w syncWorkEndToReturnStart (po Abreise).
+      if(m && el.value && box && !(m[1]==="AZende")) markReturnPauseToCheck(box);
       const outRow=d*2-1,backRow=d*2;
       const field=(name,n)=>box?.querySelector(`[data-k="${name}${n}"]`);
       const outMin=anfahrtClockSpan(d);
@@ -4713,8 +4723,10 @@ function bindTimeInputs(){
           }
           markReturnPauseToCheck(box);
           const b1=field("RZstart",backRow), b2=field("RZende",backRow);
-          const elapsed=val+rueckfahrtPauseMin(d);
-          if(b1&&b2&&val>0){
+          const pauseBackMin=rueckfahrtPauseMin(d);
+          const elapsed=val+pauseBackMin;
+          // 0 Min jazdy + Pause (np. 45): i tak wydłuż zegary.
+          if(b1&&b2&&(val>0 || pauseBackMin>0)){
             if(b1.value) setClock(b2,addMinutesToTime(b1.value,elapsed));
             else if(b2.value) setClock(b1,addMinutesToTime(b2.value,-elapsed));
           }
@@ -5692,25 +5704,27 @@ for(let d=1;d<=dayBoxes.length;d++){
   ["AZstart","AZende"].forEach(k=>{ if(filledTime(q(`${k}${a}`).value)) setFit(form,`${k}${a}`,q(`${k}${a}`).value,8); });
   if(pauseWork) setFit(form,`PauseAZ${a}`,fmtMinPdf(pauseWork),7);
   if(wt) setFit(form,`AZ${a}`,fmtMinPdf(wt),8);
-  // 0 km / 0 Reisezeit nicht aufs PDF – keine leeren/Null-Fahrten.
+  // 0 km / 0 net Reisezeit: bez pustych przejazdów – ale Pause Rückfahrt
+  // (np. 45 Min) z zegarami Abreise→Ankunft zawsze na PDF.
   if(rt>0){
     ["RZstart","RZende"].forEach(k=>{ if(filledTime(q(`${k}${a}`).value)) setFit(form,`${k}${a}`,q(`${k}${a}`).value,8); });
     if(pauseOut) setFit(form,`PauseRZ${a}`,fmtMinPdf(pauseOut),7);
     setFit(form,`RZ${a}`,fmtMinPdf(rt),8);
   }
-  if(rr>0){
+  const writeBack=rr>0 || (pauseBackUse && pauseBack>0);
+  if(writeBack){
     ["RZstart","RZende"].forEach(k=>{ if(filledTime(q(`${k}${b}`).value)) setFit(form,`${k}${b}`,q(`${k}${b}`).value,8); });
-    if(pauseBackUse) setFit(form,`PauseRZ${b}`,fmtMinPdf(pauseBack),7);
-    setFit(form,`RZ${b}`,fmtMinPdf(rr),8);
+    if(pauseBackUse && pauseBack>0) setFit(form,`PauseRZ${b}`,fmtMinPdf(pauseBack),7);
+    if(rr>0) setFit(form,`RZ${b}`,fmtMinPdf(rr),8);
   }
   if(countOut && Number.isFinite(kmANum) && kmANum>0) setFit(form,`Kilometer${a}`,kmA,7.5);
   if(countBack && Number.isFinite(kmBNum) && kmBNum>0) setFit(form,`Kilometer${b}`,kmB,7.5);
   km+=countOut && Number.isFinite(kmANum) && kmANum>0 ? kmANum : 0;
   km+=countBack && Number.isFinite(kmBNum) && kmBNum>0 ? kmBNum : 0;
   travel+=rt+rr;work+=wt;
-  pauseRzSum+=(rt>0?pauseOut:0)+(rr>0 && pauseBackUse?pauseBack:0);
+  pauseRzSum+=(rt>0?pauseOut:0)+(writeBack && pauseBackUse?pauseBack:0);
   pauseAzSum+=pauseWork;
-  all+=rt+(rt>0?pauseOut:0)+wt+pauseWork+rr+(rr>0 && pauseBackUse?pauseBack:0);
+  all+=rt+(rt>0?pauseOut:0)+wt+pauseWork+rr+(writeBack && pauseBackUse?pauseBack:0);
 }
 if(km) setFit(form,"Kilometer gesamt",String(Math.round(km*10)/10).replace(".",","),9);
 if(travel) setFit(form,"Reisezeit gesamt",fmtMinPdf(travel),9);
@@ -7039,7 +7053,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.4";
+  const APP_VERSION=window.SB_APP_VERSION||"5.5";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
