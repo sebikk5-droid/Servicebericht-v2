@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.2">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v5.3">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.2</title>
+  <title>Servicebericht v5.3</title>
 <script>
-window.SB_APP_VERSION="5.2";
+window.SB_APP_VERSION="5.3";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1291,7 +1291,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.2</span>
+      <span id="appCreditVer" class="app-ver">v5.3</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -7034,7 +7034,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.2";
+  const APP_VERSION=window.SB_APP_VERSION||"5.3";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
@@ -7634,6 +7634,12 @@ finally{ window.__pdfBuilding=false; }
 (function(){
   let saveLock=Promise.resolve();
   let routeWait=null;
+  let routeModalOpenedAt=0;
+  let routeKbGuardUntil=0;
+  function armRouteKbGuard(ms){
+    const until=Date.now()+Math.max(0, ms||500);
+    if(until>routeKbGuardUntil) routeKbGuardUntil=until;
+  }
   function closeRouteModal(value){
     const modal=$("routeModal");
     if(modal){
@@ -7655,6 +7661,7 @@ finally{ window.__pdfBuilding=false; }
         ? Math.max(0, Math.round(window.innerHeight-vv.height-vv.offsetTop))
         : 0;
       document.documentElement.style.setProperty("--sb-kb", covered+"px");
+      if(covered>40) armRouteKbGuard(600);
     }catch(e){}
   }
   function keepRouteModalFieldVisible(el){
@@ -7669,6 +7676,24 @@ finally{ window.__pdfBuilding=false; }
       if(fr.bottom>sr.bottom-pad) sheet.scrollTop+=fr.bottom-(sr.bottom-pad);
       else if(fr.top<sr.top+pad) sheet.scrollTop-=(sr.top+pad)-fr.top;
     }catch(e){}
+  }
+  function bindRouteModalTap(el, fn){
+    if(!el || el.dataset.tapBound==="1") return;
+    el.dataset.tapBound="1";
+    let lock=false;
+    const run=function(e){
+      if(lock) return;
+      lock=true;
+      try{ if(e && e.cancelable) e.preventDefault(); }catch(err){}
+      try{ fn(e); }finally{ setTimeout(function(){ lock=false; }, 450); }
+    };
+    // iPad: erster Tap auf Speichern soll speichern, nicht nur die Tastatur schließen.
+    el.addEventListener("pointerdown", function(e){
+      if(e.pointerType==="mouse") return;
+      if(e.button!=null && e.button!==0) return;
+      run(e);
+    });
+    el.addEventListener("click", function(e){ run(e); });
   }
   function askRouteDialog(firma, updating){
     const modal=$("routeModal");
@@ -7708,13 +7733,18 @@ finally{ window.__pdfBuilding=false; }
       hint.textContent="Aktuell: "+String(listR.km).replace(".",",")+" km / "+
         String(Math.round(listR.minutes||0))+" Min. Ändern und speichern (0 erlaubt).";
     }
+    routeModalOpenedAt=Date.now();
+    armRouteKbGuard(900);
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden","false");
     syncRouteModalKb();
+    // Focus erst nach dem Öffnen – Ghost-Klicks vom Tastatur-Aufbau nicht als Abbrechen werten.
     setTimeout(function(){
-      try{ kmEl.focus(); }catch(e){}
+      if(!$("routeModal")?.classList.contains("is-open")) return;
+      armRouteKbGuard(700);
+      try{ kmEl.focus({preventScroll:true}); }catch(e){ try{ kmEl.focus(); }catch(err){} }
       keepRouteModalFieldVisible(kmEl);
-    }, 120);
+    }, 280);
     return new Promise(function(resolve){ routeWait=resolve; });
   }
   function readRouteFromModal(){
@@ -7739,25 +7769,31 @@ finally{ window.__pdfBuilding=false; }
     }
     return {km, minutes};
   }
-  $("routeModalCancel")?.addEventListener("click",()=>closeRouteModal(null));
-  $("routeModal")?.addEventListener("click",e=>{
-    if(e.target!==$("routeModal")) return;
-    // Bei offener Tastatur nicht versehentlich schließen.
-    const a=document.activeElement;
-    if(a && (a.id==="routeModalKm" || a.id==="routeModalTime")) return;
-    const vv=window.visualViewport;
-    if(vv && vv.height && (window.innerHeight-vv.height)>80) return;
-    closeRouteModal(null);
-  });
-  $("routeModalSave")?.addEventListener("click",()=>{
+  bindRouteModalTap($("routeModalCancel"), function(){ closeRouteModal(null); });
+  bindRouteModalTap($("routeModalSave"), function(){
     const route=readRouteFromModal();
     if(!route) return;
     closeRouteModal(route);
+  });
+  $("routeModal")?.addEventListener("click",e=>{
+    if(e.target!==$("routeModal")) return;
+    // iPad: Tastatur-Aufbau / erster Tap darf Speichern nicht als Abbrechen werten.
+    if(Date.now()-routeModalOpenedAt<800) return;
+    if(Date.now()<routeKbGuardUntil) return;
+    const a=document.activeElement;
+    if(a && (a.id==="routeModalKm" || a.id==="routeModalTime")) return;
+    const vv=window.visualViewport;
+    if(vv && vv.height && (window.innerHeight-vv.height)>60){
+      armRouteKbGuard(700);
+      return;
+    }
+    closeRouteModal(null);
   });
   ["routeModalKm","routeModalTime"].forEach(function(id){
     const el=$(id);
     if(!el) return;
     el.addEventListener("focus",function(){
+      armRouteKbGuard(700);
       syncRouteModalKb();
       setTimeout(function(){ keepRouteModalFieldVisible(el); }, 120);
       setTimeout(function(){ keepRouteModalFieldVisible(el); }, 360);
@@ -7950,9 +7986,15 @@ finally{ window.__pdfBuilding=false; }
     const cancelBtn=$("companyEditCancel");
     if(saveBtn){ saveBtn.disabled=false; saveBtn.textContent="Speichern"; }
     if(cancelBtn) cancelBtn.disabled=false;
+    companyEditOpenedAt=Date.now();
+    companyEditKbGuardUntil=Date.now()+900;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden","false");
-    setTimeout(function(){ try{ nameEl.focus(); nameEl.select(); }catch(e){} }, 120);
+    setTimeout(function(){
+      if(!$("companyEditModal")?.classList.contains("is-open")) return;
+      companyEditKbGuardUntil=Date.now()+700;
+      try{ nameEl.focus({preventScroll:true}); nameEl.select(); }catch(e){ try{ nameEl.focus(); nameEl.select(); }catch(err){} }
+    }, 280);
     return new Promise(function(resolve){ companyEditWait=resolve; });
   }
   function readCompanyEdit(){
@@ -8117,24 +8159,49 @@ finally{ window.__pdfBuilding=false; }
       else if(fr.top<sr.top+pad) sheet.scrollTop-=(sr.top+pad)-fr.top;
     }catch(e){}
   }
-  $("companyEditCancel")?.addEventListener("click",()=>closeCompanyEdit(null));
-  $("companyEditModal")?.addEventListener("click",e=>{
-    if(e.target!==$("companyEditModal")) return;
-    const a=document.activeElement;
-    if(a && a.closest && a.closest("#companyEditModal .token-sheet")) return;
-    const vv=window.visualViewport;
-    if(vv && vv.height && (window.innerHeight-vv.height)>80) return;
-    closeCompanyEdit(null);
-  });
-  $("companyEditSave")?.addEventListener("click",()=>{
+  function bindCompanyEditTap(el, fn){
+    if(!el || el.dataset.tapBound==="1") return;
+    el.dataset.tapBound="1";
+    let lock=false;
+    const run=function(e){
+      if(lock) return;
+      lock=true;
+      try{ if(e && e.cancelable) e.preventDefault(); }catch(err){}
+      try{ fn(e); }finally{ setTimeout(function(){ lock=false; }, 450); }
+    };
+    el.addEventListener("pointerdown", function(e){
+      if(e.pointerType==="mouse") return;
+      if(e.button!=null && e.button!==0) return;
+      run(e);
+    });
+    el.addEventListener("click", function(e){ run(e); });
+  }
+  let companyEditOpenedAt=0;
+  let companyEditKbGuardUntil=0;
+  bindCompanyEditTap($("companyEditCancel"), function(){ closeCompanyEdit(null); });
+  bindCompanyEditTap($("companyEditSave"), function(){
     const edited=readCompanyEdit();
     if(!edited) return;
     closeCompanyEdit(edited);
+  });
+  $("companyEditModal")?.addEventListener("click",e=>{
+    if(e.target!==$("companyEditModal")) return;
+    if(Date.now()-companyEditOpenedAt<800) return;
+    if(Date.now()<companyEditKbGuardUntil) return;
+    const a=document.activeElement;
+    if(a && a.closest && a.closest("#companyEditModal .token-sheet")) return;
+    const vv=window.visualViewport;
+    if(vv && vv.height && (window.innerHeight-vv.height)>60){
+      companyEditKbGuardUntil=Date.now()+700;
+      return;
+    }
+    closeCompanyEdit(null);
   });
   ["companyEditName","companyEditNr","companyEditStreet","companyEditCity","companyEditKm","companyEditTime","companyEditEmailAdd"].forEach(function(id){
     const el=$(id);
     if(!el) return;
     el.addEventListener("focus",function(){
+      companyEditKbGuardUntil=Date.now()+700;
       syncCompanyEditKb();
       setTimeout(function(){ keepCompanyEditFieldVisible(el); }, 120);
       setTimeout(function(){ keepCompanyEditFieldVisible(el); }, 360);
