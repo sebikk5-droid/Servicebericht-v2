@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.1">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v5.2">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.1</title>
+  <title>Servicebericht v5.2</title>
 <script>
-window.SB_APP_VERSION="5.1";
+window.SB_APP_VERSION="5.2";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1160,11 +1160,21 @@ select.is-nudge,input.is-nudge{
   padding-bottom:var(--sb-kb,0px);
 }
 #routeModal.is-open{display:flex}
-#routeModal .token-sheet{width:100%;max-width:520px;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+#routeModal .token-sheet{
+  width:100%;max-width:520px;background:#fff;border-radius:16px 16px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 24px rgba(0,0,0,.18);
+  max-height:calc(100dvh - var(--sb-kb, 0px) - 24px);
+  overflow:auto;-webkit-overflow-scrolling:touch;
+}
 #routeModal h3{margin:0 0 6px;font-size:18px}
 #routeModal .route-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-#routeModal .email-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-#routeModal .email-actions button{flex:1 1 30%;min-width:90px}
+/* Speichern nad polami – nie chowa się pod klawiaturą */
+#routeModal .email-actions{
+  display:flex;flex-wrap:nowrap;gap:8px;margin:8px 0 4px;
+  position:sticky;top:0;background:#fff;z-index:2;padding-bottom:4px;
+}
+#routeModal .email-actions button{flex:1 1 50%;min-width:0}
 #routeModalErr{color:#b42318;min-height:18px;margin:4px 0 0;font-size:14px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
 #routeModalErr.is-info{color:#163a5c}
 #companySave:disabled,#companyRouteEdit:disabled,#companyIdentityEdit:disabled,#routeModalSave:disabled,#routeModalCancel:disabled,#companyEditSave:disabled,#companyEditCancel:disabled,#machineSave:disabled{opacity:.72}
@@ -1174,7 +1184,13 @@ select.is-nudge,input.is-nudge{
   padding-bottom:var(--sb-kb,0px);
 }
 #companyEditModal.is-open{display:flex}
-#companyEditModal .token-sheet{width:100%;max-width:520px;max-height:min(92vh, 760px);overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+#companyEditModal .token-sheet{
+  width:100%;max-width:520px;
+  max-height:calc(100dvh - var(--sb-kb, 0px) - 24px);
+  overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;
+  border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 24px rgba(0,0,0,.18);
+}
 #companyEditModal h3{margin:0 0 6px;font-size:18px}
 #companyEditModal label{margin:8px 0 4px}
 #companyEditModal .route-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 0}
@@ -1275,7 +1291,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.1</span>
+      <span id="appCreditVer" class="app-ver">v5.2</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -1806,22 +1822,22 @@ select.is-nudge,input.is-nudge{
 <div id="routeModal" aria-hidden="true">
   <div class="token-sheet">
     <h3 id="routeModalTitle">Anfahrt</h3>
-    <p class="muted" id="routeModalHint">Kilometer und Reisezeit einer Strecke für die Kundenliste.</p>
-    <div class="route-grid">
-      <div>
-        <label for="routeModalKm">Kilometer</label>
-        <input id="routeModalKm" inputmode="decimal" placeholder="z. B. 0 oder 85" autocomplete="off">
-      </div>
-      <div>
-        <label for="routeModalTime">Reisezeit</label>
-        <input id="routeModalTime" inputmode="decimal" placeholder="90 Min / 1:15 / 1,25 Std" autocomplete="off">
-      </div>
-    </div>
-    <p class="muted" id="routeModalErr"></p>
     <div class="email-actions">
       <button type="button" class="clear" id="routeModalCancel">Abbrechen</button>
       <button type="button" class="go" id="routeModalSave">Speichern</button>
     </div>
+    <p class="muted" id="routeModalHint">Kilometer und Reisezeit einer Strecke für die Kundenliste. 0 km und 0 Min sind erlaubt.</p>
+    <div class="route-grid">
+      <div>
+        <label for="routeModalKm">Kilometer</label>
+        <input id="routeModalKm" inputmode="decimal" placeholder="z. B. 0 oder 85" autocomplete="off" enterkeyhint="next">
+      </div>
+      <div>
+        <label for="routeModalTime">Reisezeit</label>
+        <input id="routeModalTime" inputmode="decimal" placeholder="0 / 90 Min / 1:15" autocomplete="off" enterkeyhint="done">
+      </div>
+    </div>
+    <p class="muted" id="routeModalErr"></p>
   </div>
 </div>
 <div id="companyEditModal" aria-hidden="true">
@@ -2161,12 +2177,13 @@ function kmFieldManual(el){
   return !!(el && el.dataset && el.dataset.kmManual==="1");
 }
 function applyListKmIfNeeded(el, km, opts){
-  if(!el || !km) return;
+  // 0 km ist gültig – nicht mit !km überspringen.
+  if(!el || !Number.isFinite(Number(km)) || Number(km)<0) return;
   // Never overwrite a value the user typed (or cleared on purpose).
   if(kmFieldManual(el)) return;
   if(document.activeElement===el) return;
   if(!(opts && opts.force) && String(el.value||"").trim()!=="") return;
-  el.value=km;
+  el.value=String(km);
   el.dataset.kmManual="0";
 }
 function syncKmFieldsForDay(d, opts){
@@ -3171,20 +3188,28 @@ function parseRoute(c){
   const note=noteKey!=null ? String(c[noteKey]||"") : "";
 
   let km=0, minutes=0;
+  let kmFound=false, minutesFound=false;
   let m=note.match(/(\d+(?:[.,]\d+)?)\s*km\b/i);
-  if(m) km=parseFloat(m[1].replace(",","."));
+  if(m){
+    km=parseFloat(m[1].replace(",","."));
+    kmFound=true;
+  }
 
   // The user's list contains both "1,75" and "1,75h".
   m=note.match(/(?:km[^,;]*[,;]\s*)?(\d+(?:[.,]\d+)?)\s*h\b/i);
   if(!m) m=note.match(/km[^,;]*[,;]\s*(\d+(?:[.,]\d+)?)(?!\s*(?:km|€))/i);
-  if(m) minutes=Math.round(parseFloat(m[1].replace(",","."))*60);
+  if(m){
+    minutes=Math.round(parseFloat(m[1].replace(",","."))*60);
+    minutesFound=true;
+  }
 
   // If the note has no km/time, support structured columns from the spreadsheet conversion.
-  if(!km){
+  // Wichtig: 0 km / 0 Min aus der Notiz nicht durch Spalten überschreiben (!0 wäre true).
+  if(!kmFound){
     const k=keys.find(k=>/^(km|kilometer|kilometry)$/i.test(k));
     if(k && isFinite(parseFloat(c[k]))) km=parseFloat(c[k]);
   }
-  if(!minutes){
+  if(!minutesFound){
     const hk=keys.find(k=>/^(h|hours?|godziny?|czas)$/i.test(k));
     if(hk && isFinite(parseFloat(String(c[hk]).replace(",","."))))
       minutes=Math.round(parseFloat(String(c[hk]).replace(",","."))*60);
@@ -3927,9 +3952,14 @@ function applyCustomerRouteDay(d, opts){
 
   const outOverride=box.querySelector('[data-route-override="out"]');
   const backOverride=box.querySelector('[data-route-override="back"]');
-  // Show Kundenliste minutes as placeholder so edit/assign is visible on the day form
-  if(outOverride && outOverride.value==="") outOverride.placeholder=r.minutes ? String(r.minutes) : "z. B. 90";
-  if(backOverride && backOverride.value==="") backOverride.placeholder=r.minutes ? String(r.minutes) : "z. B. 90";
+  // Show Kundenliste minutes as placeholder (auch 0 Min, wenn in Liste gespeichert)
+  const listed=typeof companyHasListedRoute==="function" && Array.isArray(companies) && (
+    companyHasListedRoute(typeof selectedCompany==="function" ? selectedCompany() : null)
+    || companyHasListedRoute(typeof companyRecordByName==="function" && typeof firmaName==="function" ? companyRecordByName(firmaName()) : null)
+  );
+  const minPh=listed ? String(Math.round(Number(r.minutes)||0)) : "z. B. 90";
+  if(outOverride && outOverride.value==="") outOverride.placeholder=minPh;
+  if(backOverride && backOverride.value==="") backOverride.placeholder=minPh;
   if(r.minutes>0){
     const outTime=outOverride && outOverride.value!=="" ? Math.max(0,parseInt(outOverride.value,10)||0) : r.minutes;
     const backTime=backOverride && backOverride.value!=="" ? Math.max(0,parseInt(backOverride.value,10)||0) : r.minutes;
@@ -7004,7 +7034,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.1";
+  const APP_VERSION=window.SB_APP_VERSION||"5.2";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
@@ -7618,6 +7648,28 @@ finally{ window.__pdfBuilding=false; }
     routeWait=null;
     if(r) r(value);
   }
+  function syncRouteModalKb(){
+    try{
+      const vv=window.visualViewport;
+      const covered=vv && vv.height
+        ? Math.max(0, Math.round(window.innerHeight-vv.height-vv.offsetTop))
+        : 0;
+      document.documentElement.style.setProperty("--sb-kb", covered+"px");
+    }catch(e){}
+  }
+  function keepRouteModalFieldVisible(el){
+    syncRouteModalKb();
+    const modal=$("routeModal");
+    const sheet=modal && modal.querySelector(".token-sheet");
+    if(!sheet || !el) return;
+    try{
+      const fr=el.getBoundingClientRect();
+      const sr=sheet.getBoundingClientRect();
+      const pad=12;
+      if(fr.bottom>sr.bottom-pad) sheet.scrollTop+=fr.bottom-(sr.bottom-pad);
+      else if(fr.top<sr.top+pad) sheet.scrollTop-=(sr.top+pad)-fr.top;
+    }catch(e){}
+  }
   function askRouteDialog(firma, updating){
     const modal=$("routeModal");
     const kmEl=$("routeModalKm");
@@ -7628,8 +7680,8 @@ finally{ window.__pdfBuilding=false; }
     if(!modal||!kmEl||!timeEl) return Promise.resolve(null);
     if(title) title.textContent="Anfahrt: "+(firma||"Kunde");
     if(hint) hint.textContent=updating
-      ? "Kilometer und Reisezeit ändern (Minuten z. B. 90, oder 1:15 / 1,25 Std)."
-      : "Eine Strecke: km + Reisezeit (Minuten z. B. 90, oder 1:15 / 1,25 Std). Für Tag 1.";
+      ? "Kilometer und Reisezeit ändern (auch 0 km / 0 Min). Minuten z. B. 90, oder 1:15 / 1,25 Std."
+      : "Eine Strecke: km + Reisezeit (auch 0 km / 0 Min). Minuten z. B. 90, oder 1:15 / 1,25 Std.";
     if(err){ err.textContent=""; err.classList.remove("is-info"); }
     const saveBtn=$("routeModalSave");
     const cancelBtn=$("routeModalCancel");
@@ -7654,19 +7706,24 @@ finally{ window.__pdfBuilding=false; }
     }
     if(hasListRoute && hint){
       hint.textContent="Aktuell: "+String(listR.km).replace(".",",")+" km / "+
-        String(Math.round(listR.minutes||0))+" Min. Ändern und speichern.";
+        String(Math.round(listR.minutes||0))+" Min. Ändern und speichern (0 erlaubt).";
     }
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden","false");
-    setTimeout(function(){ try{ kmEl.focus(); }catch(e){} }, 120);
+    syncRouteModalKb();
+    setTimeout(function(){
+      try{ kmEl.focus(); }catch(e){}
+      keepRouteModalFieldVisible(kmEl);
+    }, 120);
     return new Promise(function(resolve){ routeWait=resolve; });
   }
   function readRouteFromModal(){
     const err=$("routeModalErr");
     const kmRaw=String($("routeModalKm")?.value||"").trim();
     const timeRaw=String($("routeModalTime")?.value||"").trim();
-    if(!kmRaw || !timeRaw){
-      if(err) err.textContent="Kilometer und Reisezeit eintragen (auch 0 km möglich).";
+    // "" ist leer – "0" ist gültig (0 km / 0 Min).
+    if(kmRaw==="" || timeRaw===""){
+      if(err) err.textContent="Kilometer und Reisezeit eintragen (0 km und 0 Min sind erlaubt).";
       return null;
     }
     const km=parseFloat(kmRaw.replace(",","."));
@@ -7676,15 +7733,21 @@ finally{ window.__pdfBuilding=false; }
       if(err) err.textContent="Kilometer prüfen (0 km ist erlaubt).";
       return null;
     }
-    if(!validTime || minutes<0){
-      if(err) err.textContent="Reisezeit: 90 (Minuten), 1:15 oder 1,25 Stunden.";
+    if(!validTime || !Number.isFinite(minutes) || minutes<0){
+      if(err) err.textContent="Reisezeit: 0, 90 (Minuten), 1:15 oder 1,25 Stunden.";
       return null;
     }
     return {km, minutes};
   }
   $("routeModalCancel")?.addEventListener("click",()=>closeRouteModal(null));
   $("routeModal")?.addEventListener("click",e=>{
-    if(e.target===$("routeModal")) closeRouteModal(null);
+    if(e.target!==$("routeModal")) return;
+    // Bei offener Tastatur nicht versehentlich schließen.
+    const a=document.activeElement;
+    if(a && (a.id==="routeModalKm" || a.id==="routeModalTime")) return;
+    const vv=window.visualViewport;
+    if(vv && vv.height && (window.innerHeight-vv.height)>80) return;
+    closeRouteModal(null);
   });
   $("routeModalSave")?.addEventListener("click",()=>{
     const route=readRouteFromModal();
@@ -7692,13 +7755,33 @@ finally{ window.__pdfBuilding=false; }
     closeRouteModal(route);
   });
   ["routeModalKm","routeModalTime"].forEach(function(id){
-    $(id)?.addEventListener("keydown",function(e){
+    const el=$(id);
+    if(!el) return;
+    el.addEventListener("focus",function(){
+      syncRouteModalKb();
+      setTimeout(function(){ keepRouteModalFieldVisible(el); }, 120);
+      setTimeout(function(){ keepRouteModalFieldVisible(el); }, 360);
+    });
+    el.addEventListener("keydown",function(e){
       if(e.key!=="Enter") return;
       e.preventDefault();
+      if(id==="routeModalKm"){
+        try{ $("routeModalTime")?.focus(); }catch(err){}
+        return;
+      }
       const route=readRouteFromModal();
       if(route) closeRouteModal(route);
     });
   });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",function(){
+      if(!$("routeModal")?.classList.contains("is-open")) return;
+      syncRouteModalKb();
+      const a=document.activeElement;
+      if(a && (a.id==="routeModalKm" || a.id==="routeModalTime"))
+        keepRouteModalFieldVisible(a);
+    });
+  }
   async function saveCompanyRoute(){
     const prev=saveLock;
     let unlock=()=>{};
@@ -7722,13 +7805,13 @@ finally{ window.__pdfBuilding=false; }
       const day1=document.querySelector('[data-daybox="1"]');
       const km1=document.querySelector('[data-k="Kilometer1"]');
       const km2=document.querySelector('[data-k="Kilometer2"]');
-      // Only fill KM when the matching trip clocks are present — otherwise
-      // applyCustomerRouteDay → syncKmFieldsForDay would clear them again.
+      // 0 km ist gültig. KM nur setzen, wenn passende Uhrzeiten da sind —
+      // sonst löscht syncKmFieldsForDay sie wieder.
       if(km1 && day1 && typeof hasAnfahrtAnkunft==="function" && hasAnfahrtAnkunft(day1,1)){
-        km1.value=route.km; km1.dataset.kmManual="0";
+        km1.value=String(route.km); km1.dataset.kmManual="0";
       }
       if(km2 && day1 && typeof hasRueckfahrtClock==="function" && hasRueckfahrtClock(day1,1)){
-        km2.value=route.km; km2.dataset.kmManual="0";
+        km2.value=String(route.km); km2.dataset.kmManual="0";
       }
       if(typeof mergeCompanyRecord==="function"){
         const local=mergeCompanyRecord(Array.isArray(companies)?companies:[], rec);
@@ -7903,9 +7986,9 @@ finally{ window.__pdfBuilding=false; }
     const kmRaw=String($("companyEditKm")?.value||"").trim();
     const timeRaw=String($("companyEditTime")?.value||"").trim();
     let route=null;
-    if(kmRaw || timeRaw){
-      if(!kmRaw || !timeRaw){
-        if(err) err.textContent="Kilometer und Reisezeit eintragen (auch 0 km möglich).";
+    if(kmRaw!=="" || timeRaw!==""){
+      if(kmRaw==="" || timeRaw===""){
+        if(err) err.textContent="Kilometer und Reisezeit eintragen (0 km und 0 Min sind erlaubt).";
         return null;
       }
       const km=parseFloat(kmRaw.replace(",","."));
@@ -7915,8 +7998,8 @@ finally{ window.__pdfBuilding=false; }
         if(err) err.textContent="Kilometer prüfen (0 km ist erlaubt).";
         return null;
       }
-      if(!validTime || minutes<0){
-        if(err) err.textContent="Reisezeit: 90 (Minuten), 1:15 oder 1,25 Stunden.";
+      if(!validTime || !Number.isFinite(minutes) || minutes<0){
+        if(err) err.textContent="Reisezeit: 0, 90 (Minuten), 1:15 oder 1,25 Stunden.";
         return null;
       }
       route={km, minutes};
@@ -7970,10 +8053,10 @@ finally{ window.__pdfBuilding=false; }
         const km1=document.querySelector('[data-k="Kilometer1"]');
         const km2=document.querySelector('[data-k="Kilometer2"]');
         if(km1 && day1 && typeof hasAnfahrtAnkunft==="function" && hasAnfahrtAnkunft(day1,1)){
-          km1.value=edited.route.km; km1.dataset.kmManual="0";
+          km1.value=String(edited.route.km); km1.dataset.kmManual="0";
         }
         if(km2 && day1 && typeof hasRueckfahrtClock==="function" && hasRueckfahrtClock(day1,1)){
-          km2.value=edited.route.km; km2.dataset.kmManual="0";
+          km2.value=String(edited.route.km); km2.dataset.kmManual="0";
         }
         if(typeof applyCustomerRouteDay1==="function") applyCustomerRouteDay1();
         for(let d=2;d<=(typeof visibleDays==="number"?visibleDays:1);d++){
@@ -8012,14 +8095,50 @@ finally{ window.__pdfBuilding=false; }
       unlock();
     }
   }
+  function syncCompanyEditKb(){
+    try{
+      const vv=window.visualViewport;
+      const covered=vv && vv.height
+        ? Math.max(0, Math.round(window.innerHeight-vv.height-vv.offsetTop))
+        : 0;
+      document.documentElement.style.setProperty("--sb-kb", covered+"px");
+    }catch(e){}
+  }
+  function keepCompanyEditFieldVisible(el){
+    syncCompanyEditKb();
+    const modal=$("companyEditModal");
+    const sheet=modal && modal.querySelector(".token-sheet");
+    if(!sheet || !el) return;
+    try{
+      const fr=el.getBoundingClientRect();
+      const sr=sheet.getBoundingClientRect();
+      const pad=12;
+      if(fr.bottom>sr.bottom-pad) sheet.scrollTop+=fr.bottom-(sr.bottom-pad);
+      else if(fr.top<sr.top+pad) sheet.scrollTop-=(sr.top+pad)-fr.top;
+    }catch(e){}
+  }
   $("companyEditCancel")?.addEventListener("click",()=>closeCompanyEdit(null));
   $("companyEditModal")?.addEventListener("click",e=>{
-    if(e.target===$("companyEditModal")) closeCompanyEdit(null);
+    if(e.target!==$("companyEditModal")) return;
+    const a=document.activeElement;
+    if(a && a.closest && a.closest("#companyEditModal .token-sheet")) return;
+    const vv=window.visualViewport;
+    if(vv && vv.height && (window.innerHeight-vv.height)>80) return;
+    closeCompanyEdit(null);
   });
   $("companyEditSave")?.addEventListener("click",()=>{
     const edited=readCompanyEdit();
     if(!edited) return;
     closeCompanyEdit(edited);
+  });
+  ["companyEditName","companyEditNr","companyEditStreet","companyEditCity","companyEditKm","companyEditTime","companyEditEmailAdd"].forEach(function(id){
+    const el=$(id);
+    if(!el) return;
+    el.addEventListener("focus",function(){
+      syncCompanyEditKb();
+      setTimeout(function(){ keepCompanyEditFieldVisible(el); }, 120);
+      setTimeout(function(){ keepCompanyEditFieldVisible(el); }, 360);
+    });
   });
   ["companyEditName","companyEditNr","companyEditStreet","companyEditCity","companyEditKm","companyEditTime"].forEach(function(id){
     $(id)?.addEventListener("keydown",function(e){
@@ -8029,6 +8148,15 @@ finally{ window.__pdfBuilding=false; }
       if(edited) closeCompanyEdit(edited);
     });
   });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",function(){
+      if(!$("companyEditModal")?.classList.contains("is-open")) return;
+      syncCompanyEditKb();
+      const a=document.activeElement;
+      if(a && a.closest && a.closest("#companyEditModal .token-sheet"))
+        keepCompanyEditFieldVisible(a);
+    });
+  }
   $("companyIdentityEdit")?.addEventListener("click",()=>{ saveCompanyIdentity(); });
   $("companyEditEmailAddBtn")?.addEventListener("click",()=>{ addCompanyEditEmail(); });
   $("companyEditEmailAdd")?.addEventListener("keydown",function(e){
