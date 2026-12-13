@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.6">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v5.7">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.6</title>
+  <title>Servicebericht v5.7</title>
 <script>
-window.SB_APP_VERSION="5.6";
+window.SB_APP_VERSION="5.7";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -1291,7 +1291,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.6</span>
+      <span id="appCreditVer" class="app-ver">v5.7</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -7093,7 +7093,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.6";
+  const APP_VERSION=window.SB_APP_VERSION||"5.7";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
@@ -11618,10 +11618,16 @@ finally{ window.__pdfBuilding=false; }
     return {nr:"", name:s, menge:split.menge};
   }
   function lsFieldValue(v){
-    // Wie getippt; altes „LS …“ aus Entwürfen nur für die Anzeige/PDF abstreifen.
+    // Feld nur die Nummer; PDF bekommt davor „Lieferschein Nr.:“.
     let s=String(v||"").trim();
+    s=s.replace(/^Lie?ferschein\s*-?\s*Nr\.?\s*:?\s*/i,"").trim();
     s=s.replace(/^LS(?:-?\s*Nr\.?)?\s+/i,"").trim();
     return s;
+  }
+  function formatLsPdfBits(lsBits){
+    const bits=(lsBits||[]).map(function(x){ return lsFieldValue(x); }).filter(Boolean);
+    if(!bits.length) return "";
+    return "Lieferschein Nr.: "+bits.join(", ");
   }
   function looksLikePartsArtChunk(chunk){
     const s=String(chunk||"").trim();
@@ -11652,9 +11658,10 @@ finally{ window.__pdfBuilding=false; }
       const art=formatPartsArtOnly(row);
       if(art) artBits.push(art);
     });
-    // Zuerst Lieferscheine (wie getippt), dann Artikel.
-    if(lsBits.length && artBits.length) return lsBits.join(", ")+"; "+artBits.join(", ");
-    if(lsBits.length) return lsBits.join(", ");
+    // Zuerst Lieferscheine mit festem Dopisek, dann Artikel.
+    const lsText=formatLsPdfBits(lsBits);
+    if(lsText && artBits.length) return lsText+"; "+artBits.join(", ");
+    if(lsText) return lsText;
     return artBits.join(", ");
   }
   function parsePartsRowLine(line){
@@ -11663,13 +11670,13 @@ finally{ window.__pdfBuilding=false; }
     if(!raw) return empty;
     let ls="";
     let rest=raw;
-    // Ältere Entwürfe mit „LS …, Artikel…“ / „|“
-    const sep=raw.match(/^LS(?:-?\s*Nr\.?)?\s*([^,|]*)\s*[,|]\s*(.*)$/i);
+    // Ältere Entwürfe mit „LS …, Artikel…“ / „Lieferschein Nr.: …“ / „|“
+    const sep=raw.match(/^(?:Lie?ferschein\s*-?\s*Nr\.?\s*:?\s*|LS(?:-?\s*Nr\.?)?\s+)([^,|]*)\s*[,|]\s*(.*)$/i);
     if(sep){
       ls=lsFieldValue(sep[1]);
       rest=String(sep[2]||"").trim();
     }else{
-      const lsOnly=raw.match(/^LS(?:-?\s*Nr\.?)?\s+(.+)$/i);
+      const lsOnly=raw.match(/^(?:Lie?ferschein\s*-?\s*Nr\.?\s*:?\s*|LS(?:-?\s*Nr\.?)?\s+)(.+)$/i);
       if(lsOnly){
         ls=lsFieldValue(lsOnly[1]);
         rest="";
