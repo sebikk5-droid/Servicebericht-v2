@@ -1,4 +1,5 @@
-Servicebericht – aktualnie v5.6 (main).
+Servicebericht – aktualnie v5.7 (main).
+Fix: Lieferschein na PDF zawsze z dopiskiem „Lieferschein Nr.:“.
 Fix: usunięcie Pause nie wstawia 1 Min z budżetu; zegary się zwijają.
 Fix: Pause Rückfahrt (np. 45) doliczana do jazdy / PDF tylko gdy 0 km / 0 Min.
 Fix: 0 km / 0 Reisezeit nie trafia na PDF.
