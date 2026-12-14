@@ -2200,7 +2200,7 @@ input.km-check,input.to-check,select.to-check{
 <div id="openBerichtModal" aria-hidden="true">
   <div class="token-sheet" role="dialog" aria-labelledby="openBerichtTitle" aria-describedby="openBerichtHint">
     <h3 id="openBerichtTitle">Bericht öffnen</h3>
-    <p class="muted" id="openBerichtHint">Bericht aus der Historie wählen oder leer starten.</p>
+    <p class="muted" id="openBerichtHint">Öffnet immer in einem neuen Tab (max. 3).</p>
     <input id="openBerichtSearch" class="open-bericht-search" type="search" placeholder="Suchen…" autocomplete="off">
     <div id="openBerichtList" class="open-bericht-list" role="listbox" aria-label="Historie"></div>
     <div class="email-actions">
@@ -2211,8 +2211,8 @@ input.km-check,input.to-check,select.to-check{
 </div>
 <div id="openSlotTargetModal" aria-hidden="true">
   <div class="token-sheet" role="dialog" aria-labelledby="openSlotTargetTitle" aria-describedby="openSlotTargetHint">
-    <h3 id="openSlotTargetTitle">Wohin öffnen?</h3>
-    <p class="muted" id="openSlotTargetHint">Neuen Tab oder bestehenden Bericht ersetzen.</p>
+    <h3 id="openSlotTargetTitle">Welchen Tab ersetzen?</h3>
+    <p class="muted" id="openSlotTargetHint">Maximal 3 Tabs – welchen ersetzen?</p>
     <div id="openSlotTargetList" class="open-slot-target-list"></div>
     <div class="email-actions">
       <button type="button" class="clear" id="openSlotTargetCancel">Abbrechen</button>
@@ -6942,7 +6942,8 @@ finally{ window.__pdfBuilding=false; }
       btn.textContent=historyLabel(row.item)+(already>=0 ? " (offen)" : "");
       btn.addEventListener("click", function(){
         closeOpenBerichtModal();
-        openHistoryIndex(row.i);
+        // Auswahl aus dem +-Dialog: immer neuer Tab.
+        openHistoryIndex(row.i, {mode:"new"});
       });
       listEl.appendChild(btn);
     });
@@ -6967,8 +6968,8 @@ finally{ window.__pdfBuilding=false; }
     }
     if(hint){
       hint.textContent=openSlots.length>=MAX_OPEN_SLOTS
-        ? "3 Tabs voll – Bericht wählen, dann welchen Tab ersetzen."
-        : "Bericht aus der Historie wählen oder leer starten.";
+        ? "3 Tabs voll – nach der Wahl einen Tab freigeben/ersetzen."
+        : "Öffnet immer in einem neuen Tab (max. 3).";
     }
     renderOpenBerichtList("");
     modal.classList.add("is-open");
@@ -6981,25 +6982,23 @@ finally{ window.__pdfBuilding=false; }
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden","true");
   }
-  function chooseOpenSlotTarget(berichtLabel){
+  /** Nur wenn + einen neuen Tab will, aber schon 3 offen sind. */
+  function chooseSlotToFree(berichtLabel){
     ensureOpenSlots();
     stashActiveOpenSlot();
-    // Freier aktiver Slot → direkt dort öffnen, ohne Dialog.
-    if(!slotLooksFilled(openSlots[activeOpenSlot])){
-      return Promise.resolve({type:"replace", index:activeOpenSlot});
-    }
     const modal=document.getElementById("openSlotTargetModal");
     const listEl=document.getElementById("openSlotTargetList");
     const hint=document.getElementById("openSlotTargetHint");
+    const title=document.getElementById("openSlotTargetTitle");
     if(!modal || !listEl){
-      if(openSlots.length<MAX_OPEN_SLOTS) return Promise.resolve({type:"new"});
       const ok=confirm("Schon 3 Berichte offen. Aktuellen Bericht ersetzen?");
-      return Promise.resolve(ok ? {type:"replace", index:activeOpenSlot} : null);
+      return Promise.resolve(ok ? activeOpenSlot : null);
     }
+    if(title) title.textContent="Welchen Tab ersetzen?";
     if(hint){
       hint.textContent=berichtLabel
-        ? ("„"+berichtLabel+"“ – neuen Tab oder bestehenden ersetzen.")
-        : "Neuen Tab oder bestehenden Bericht ersetzen.";
+        ? ("Max. 3 Tabs – „"+berichtLabel+"“ braucht einen freien Platz.")
+        : "Maximal 3 Tabs – welchen ersetzen?";
     }
     listEl.innerHTML="";
     return new Promise(function(resolve){
@@ -7010,30 +7009,18 @@ finally{ window.__pdfBuilding=false; }
         closeOpenSlotTargetModal();
         resolve(val);
       }
-      if(openSlots.length<MAX_OPEN_SLOTS){
-        const neu=document.createElement("button");
-        neu.type="button";
-        neu.className="open-slot-target-pick";
-        neu.textContent="Als neuen Tab öffnen ("+(openSlots.length+1)+"/"+MAX_OPEN_SLOTS+")";
-        neu.addEventListener("click", function(){ finish({type:"new"}); });
-        listEl.appendChild(neu);
-      }
       openSlots.forEach(function(slot, i){
         const btn=document.createElement("button");
         btn.type="button";
         btn.className="open-slot-target-pick";
         const lab=slot.label||("Bericht "+(i+1));
-        btn.textContent=(i===activeOpenSlot ? "Aktuellen ersetzen: " : "Ersetzen: ")+lab;
-        btn.addEventListener("click", function(){ finish({type:"replace", index:i}); });
+        btn.textContent=(i===activeOpenSlot ? "Aktuellen: " : "")+lab;
+        btn.addEventListener("click", function(){ finish(i); });
         listEl.appendChild(btn);
       });
       const cancel=document.getElementById("openSlotTargetCancel");
-      if(cancel){
-        cancel.onclick=function(){ finish(null); };
-      }
-      modal.onclick=function(e){
-        if(e.target===modal) finish(null);
-      };
+      if(cancel) cancel.onclick=function(){ finish(null); };
+      modal.onclick=function(e){ if(e.target===modal) finish(null); };
       modal.classList.add("is-open");
       modal.setAttribute("aria-hidden","false");
     });
@@ -7101,7 +7088,11 @@ finally{ window.__pdfBuilding=false; }
     if(prev!=null && list[prev]) setSelectedHistory(prev, list[prev]);
     else if(selectedHistory!=null && list[selectedHistory]) setSelectedHistory(selectedHistory, list[selectedHistory]);
   }
-  async function openHistoryIndex(index){
+  async function openHistoryIndex(index, opts){
+    opts=opts||{};
+    // mode "new" = aus +-Dialog (immer neuer Tab)
+    // mode "replace" / default = aus Historie-Suche (aktuellen Tab ersetzen)
+    const mode=opts.mode==="new" ? "new" : "replace";
     const list=loadHistory();
     const item=list[Number(index)];
     const data=historyItemData(item);
@@ -7120,20 +7111,17 @@ finally{ window.__pdfBuilding=false; }
       $("status").textContent="Bericht ist schon geöffnet.";
       return;
     }
-    const target=await chooseOpenSlotTarget(historyLabel(item));
-    if(!target) return;
-    if(target.type==="new"){
+    if(mode==="new"){
       if(openSlots.length>=MAX_OPEN_SLOTS){
-        alert("Maximal 3 Berichte gleichzeitig.");
-        return;
+        const free=await chooseSlotToFree(historyLabel(item));
+        if(free==null) return;
+        activeOpenSlot=Number(free);
+      }else{
+        openSlots.push(emptyOpenSlot());
+        activeOpenSlot=openSlots.length-1;
       }
-      openSlots.push(emptyOpenSlot());
-      activeOpenSlot=openSlots.length-1;
-    }else{
-      const ti=Number(target.index);
-      if(!Number.isFinite(ti) || ti<0 || ti>=openSlots.length) return;
-      activeOpenSlot=ti;
     }
+    // mode "replace": aktuellen Tab behalten und Inhalt ersetzen
     applyHistoryToSlot(index, item, data);
   }
   function importPayloadText(text){
