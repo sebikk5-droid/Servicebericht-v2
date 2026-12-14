@@ -1,4 +1,5 @@
-Servicebericht – aktualnie v5.8 (main).
+Servicebericht – aktualnie v6.0 (main).
+UI: całkowicie nowy, nowoczesny wygląd (jasny motyw + przełącznik Dark Mode, nowe karty sekcji z ikonami, odświeżony nagłówek, tabela części, boxy dni, pasek podsumowań KPI, boczna nawigacja i modale).
 Fix: Netto/Gesamtzeit wyglądają jak wynik, nie jak pole do wpisywania.
 Fix: Lieferschein na PDF zawsze z dopiskiem „Lieferschein Nr.:“.
 Fix: usunięcie Pause nie wstawia 1 Min z budżetu; zegary się zwijają.
