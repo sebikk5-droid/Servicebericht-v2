@@ -6704,6 +6704,16 @@ finally{ window.__pdfBuilding=false; }
       if(label) label.classList.toggle("is-on", !!el.checked);
     });
     if(typeof syncIoToMaschine==="function") syncIoToMaschine();
+    // syncIoToMaschine kann gespeicherte Auswahl überschreiben – bei Tab-Restore zurücksetzen.
+    if(opts.replace && data){
+      Object.keys(data).forEach(function(k){
+        if(!(k==="maschine_ok" || /^(betriebs|einsatz|art)_/.test(k))) return;
+        const el=findField(k);
+        if(!el || (el.type!=="checkbox" && el.type!=="radio")) return;
+        el.checked=!!data[k];
+        if(typeof syncChoiceVisual==="function") syncChoiceVisual(el);
+      });
+    }
     if(typeof window.importSignatureData==="function") window.importSignatureData(data);
     if(typeof window.syncCompanySaveButton==="function") window.syncCompanySaveButton();
     if(typeof window.syncLoadedMachineFromForm==="function") window.syncLoadedMachineFromForm();
@@ -6719,7 +6729,21 @@ finally{ window.__pdfBuilding=false; }
     if(typeof window.syncDayJumps==="function") window.syncDayJumps();
     else if(typeof window.paintDayJumps==="function") window.paintDayJumps();
     if(typeof window.syncPartsTableFromTextarea==="function") window.syncPartsTableFromTextarea();
+    if(opts.replace && typeof window.syncDeviceFieldPersistence==="function")
+      window.syncDeviceFieldPersistence();
   }
+  window.syncDeviceFieldPersistence=function(){
+    try{
+      document.querySelectorAll("#pdfFields input,#pdfFields textarea").forEach(function(el){
+        if(!el.id) return;
+        try{ localStorage.setItem("pdf_"+el.id, el.value||""); }catch(e){}
+      });
+      document.querySelectorAll("#choices input").forEach(function(el){
+        const k="choice_"+(el.id||(el.name+"_"+el.value));
+        try{ localStorage.setItem(k, el.checked?"1":"0"); }catch(e){}
+      });
+    }catch(e){}
+  };
   function historyItemData(item){
     if(!item || typeof item!=="object") return null;
     if(item.data && typeof item.data==="object") return item.data;
@@ -6920,6 +6944,29 @@ finally{ window.__pdfBuilding=false; }
       }
     }catch(e){}
   }
+  function dedupeOpenSlotsByHistory(){
+    if(!openSlots.length) return;
+    const seen={};
+    const next=[];
+    let activeId=openSlots[activeOpenSlot] && openSlots[activeOpenSlot].id;
+    openSlots.forEach(function(s){
+      if(!s) return;
+      if(s.historyIndex!=null && s.historyIndex!==""){
+        const k=String(Number(s.historyIndex));
+        if(seen[k]){
+          // Doppelter Historie-Tab (z.B. nach Reload) – behalte den ersten.
+          if(s.id===activeId) activeId=seen[k].id;
+          return;
+        }
+        seen[k]=s;
+      }
+      next.push(s);
+    });
+    if(next.length===openSlots.length) return;
+    openSlots=next.length ? next : [emptyOpenSlot()];
+    const idx=openSlots.findIndex(function(s){ return s && s.id===activeId; });
+    activeOpenSlot=idx>=0 ? idx : 0;
+  }
   function readOpenSlotsState(){
     try{
       const raw=sessionStorage.getItem(OPEN_SLOTS_KEY)||localStorage.getItem(OPEN_SLOTS_KEY);
@@ -6936,6 +6983,7 @@ finally{ window.__pdfBuilding=false; }
             };
           });
           activeOpenSlot=Math.max(0, Math.min(openSlots.length-1, Number(o.active)||0));
+          dedupeOpenSlotsByHistory();
           return true;
         }
       }
@@ -7223,11 +7271,14 @@ finally{ window.__pdfBuilding=false; }
     });
   }
   function applyHistoryToSlot(index, item, data){
+    if(typeof window.sbCancelLiveDraftTimer==="function") window.sbCancelLiveDraftTimer();
+    window.__sbOpenSlotToken=(window.__sbOpenSlotToken||0)+1;
     applyForm(data, {replace:true});
     syncSlotContactGlobals(data);
     setSelectedHistory(index, item);
     if(typeof window.currentPdfFingerprint==="function")
       window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+    if(typeof window.invalidateStashedPdf==="function") window.invalidateStashedPdf();
     syncActiveOpenSlotMeta();
     if(typeof window.saveLiveDraft==="function") window.saveLiveDraft();
     const s=$("status");
@@ -7297,6 +7348,14 @@ finally{ window.__pdfBuilding=false; }
   }
   async function openHistoryIndex(index, opts){
     if(openHistoryBusy) return;
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
+      return;
+    }
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten.");
+      return;
+    }
     openHistoryBusy=true;
     try{
       opts=opts||{};
@@ -7314,17 +7373,11 @@ finally{ window.__pdfBuilding=false; }
       stashActiveOpenSlot();
       const already=openSlots.findIndex(function(s){ return s && s.historyIndex!=null && Number(s.historyIndex)===Number(index); });
       if(already>=0){
-        // Schon offen: Tab aktivieren; bei Historie-Auswahl Inhalt aus Historie neu laden
-        // (sonst können lokale Slot-Reste / fehlende E-Mail kleben bleiben).
+        // Schon offen → Tab aktivieren und Inhalt aus Historie neu laden
+        // (verhindert veraltete Slot-Daten bei + / Historie).
         activeOpenSlot=already;
-        if(mode==="replace"){
-          applyHistoryToSlot(index, item, data);
-        }else{
-          applyOpenSlot(openSlots[activeOpenSlot]);
-          persistOpenSlotsState();
-          renderOpenSlotsBar();
-        }
-        $("status").textContent="Bericht ist schon geöffnet.";
+        applyHistoryToSlot(index, item, data);
+        $("status").textContent="Bericht ist schon geöffnet – aus Historie geladen.";
         return;
       }
       if(mode==="new"){
@@ -7376,10 +7429,13 @@ finally{ window.__pdfBuilding=false; }
         activeOpenSlot=openSlots.length-1;
       }
       const importedData=historyItemData(imported);
+      if(typeof window.sbCancelLiveDraftTimer==="function") window.sbCancelLiveDraftTimer();
+      window.__sbOpenSlotToken=(window.__sbOpenSlotToken||0)+1;
       applyForm(importedData, {replace:true});
       syncSlotContactGlobals(importedData);
       if(typeof window.currentPdfFingerprint==="function")
         window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+      if(typeof window.invalidateStashedPdf==="function") window.invalidateStashedPdf();
       syncActiveOpenSlotMeta();
       $("status").textContent="Bericht wurde geöffnet.";
     }else{
@@ -7475,15 +7531,42 @@ finally{ window.__pdfBuilding=false; }
       return null;
     }
   }
+  function historyNewestTs(list){
+    let t=0;
+    (list||[]).forEach(function(it){
+      const s=Date.parse(it && it.savedAt || "")||0;
+      if(s>t) t=s;
+    });
+    return t;
+  }
   async function hydrateHistory(){
+    // IDB und LS können auseinanderlaufen (deferIdb, Quota, leeres IDB []).
+    // Nie leeres IDB über volle LS stellen; bei beiden Quellen das Neuere nehmen.
     const fromIdb=await loadHistoryIdb();
-    if(Array.isArray(fromIdb)){
-      historyMem=fromIdb;
-      return;
-    }
     const fromLs=loadHistoryFromLs();
-    historyMem=fromLs;
-    if(fromLs.length) await persistHistoryIdb(fromLs);
+    const idbOk=Array.isArray(fromIdb) && fromIdb.length>0;
+    const lsOk=Array.isArray(fromLs) && fromLs.length>0;
+    let chosen;
+    if(idbOk && lsOk){
+      const idbT=historyNewestTs(fromIdb);
+      const lsT=historyNewestTs(fromLs);
+      if(lsT>idbT || (lsT===idbT && fromLs.length>fromIdb.length)){
+        chosen=fromLs;
+        await persistHistoryIdb(fromLs);
+      }else{
+        chosen=fromIdb;
+        if(fromLs.length!==fromIdb.length || lsT<idbT) tryPersistHistoryLs(fromIdb);
+      }
+    }else if(idbOk){
+      chosen=fromIdb;
+      tryPersistHistoryLs(fromIdb);
+    }else if(lsOk){
+      chosen=fromLs;
+      await persistHistoryIdb(fromLs);
+    }else{
+      chosen=[];
+    }
+    historyMem=chosen;
   }
   async function loadHistoryDirHandle(){
     if(historyDirHandle) return historyDirHandle;
@@ -7689,6 +7772,11 @@ finally{ window.__pdfBuilding=false; }
     function filtered(){
       const list=loadHistory();
       const q=(input?.value||"").trim().toLocaleLowerCase("de-DE");
+      // Feld zeigt nur das Label des offenen Berichts → volle Liste (sonst „klebt“ der Filter).
+      if(selectedHistory!=null && list[selectedHistory]
+        && historyLabel(list[selectedHistory])===String(input?.value||"")){
+        return list.map(function(item,i){ return {item,i}; });
+      }
       return list.map((item,i)=>({item,i})).filter(({item})=>{
         if(!q) return true;
         const blob=[historyLabel(item), historyDate(item), historyClient(item)].join(" ").toLocaleLowerCase("de-DE");
