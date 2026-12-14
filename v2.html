@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v5.7">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v5.8">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#ffffff">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v5.7</title>
+  <title>Servicebericht v5.8</title>
 <script>
-window.SB_APP_VERSION="5.7";
+window.SB_APP_VERSION="5.8";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -881,6 +881,25 @@ button{flex:1;border:0;border-radius:12px;padding:13px;font-size:16px;font-weigh
 .daybox .day-actions .day-remove{background:#f3d6d6;color:#7a1f1f}
 .daybox input,.daybox select{background:#e8e8ed;border-color:#d0d0d6}
 .daybox input:read-only,.daybox input[readonly]{background:#f3f3f6;border-color:#d8d8de;color:#444}
+/* Berechnete Zeiten: klar nur Anzeige, nicht wie Eingabe */
+.daybox input[data-calc],
+#travelTotal,#workTotal,#kmTotal,#allTotal{
+  background:#f0f0f3;
+  border:1px dashed #c4c4cb;
+  color:#555;
+  font-weight:700;
+  cursor:default;
+  -webkit-user-select:text;
+  user-select:text;
+  pointer-events:none;
+  box-shadow:none;
+}
+.daybox .field-calc label,
+.field-calc label{color:#777;font-weight:650!important}
+.daybox input[data-route-override]{
+  background:#fff;
+  border-color:#b8b8c0;
+}
 .daybox input.km-check,
 .daybox input.to-check,
 .daybox select.to-check,
@@ -1291,7 +1310,7 @@ select.is-nudge,input.is-nudge{
   <div class="credit" id="appCredit" title="Neueste Version laden">
     <span class="credit-line">
       <span id="appCreditText">Created by S. Pawlina</span>
-      <span id="appCreditVer" class="app-ver">v5.7</span>
+      <span id="appCreditVer" class="app-ver">v5.8</span>
     </span>
     <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -1469,10 +1488,10 @@ select.is-nudge,input.is-nudge{
 <section class="card"><h2>Reise- und Arbeitszeit</h2>
 <div id="times"></div>
 <div class="grid" style="margin-top:12px">
-<div><label>Reisezeit gesamt</label><input id="travelTotal" readonly></div>
-<div><label>Arbeitszeit gesamt</label><input id="workTotal" readonly></div>
-<div><label>Kilometer gesamt</label><input id="kmTotal" readonly></div>
-<div><label>Gesamtzeit</label><input id="allTotal" readonly></div>
+<div class="field-calc"><label>Reisezeit gesamt</label><input id="travelTotal" readonly tabindex="-1" aria-readonly="true"></div>
+<div class="field-calc"><label>Arbeitszeit gesamt</label><input id="workTotal" readonly tabindex="-1" aria-readonly="true"></div>
+<div class="field-calc"><label>Kilometer gesamt</label><input id="kmTotal" readonly tabindex="-1" aria-readonly="true"></div>
+<div class="field-calc"><label>Gesamtzeit</label><input id="allTotal" readonly tabindex="-1" aria-readonly="true"></div>
 </div>
 </section>
 
@@ -2699,9 +2718,9 @@ function dayTemplate(d){
     </div>
     <div class="row row-drive">
       <div class="field"><label>Pause während Fahrt (Minuten)</label><input type="number" min="0" step="1" inputmode="numeric" data-k="PauseRZ${(d*2)-1}" placeholder="Minuten"></div>
-      <div class="field"><label>Reisezeit ändern (Minuten)</label><input type="number" min="0" step="1" inputmode="numeric" data-route-override="out" placeholder="z. B. 90"></div>
+      <div class="field"><label>Manuell (Minuten)</label><input type="number" min="0" step="1" inputmode="numeric" data-route-override="out" placeholder="z. B. 90" aria-label="Reisezeit manuell Anfahrt Tag ${d}"></div>
       <div class="field"><label for="overnightMarkOut${d}">Stau</label><input id="overnightMarkOut${d}" type="text" class="overnight-mark" data-overnight-mark="${d}" data-overnight-mark-dir="out" value="" placeholder="Stau" maxlength="12" aria-label="Stau Tag ${d} Anfahrt" autocomplete="off" inputmode="text"></div>
-      <div class="field"><label>Reisezeit netto</label><input type="text" data-calc="rt${d}" readonly></div>
+      <div class="field field-calc"><label>Netto (berechnet)</label><input type="text" data-calc="rt${d}" readonly tabindex="-1" aria-readonly="true" aria-label="Reisezeit netto Anfahrt Tag ${d}"></div>
     </div>
     <div class="row">
       <div class="field"><label>KM Anfahrt</label><input type="number" inputmode="decimal" step="0.1" data-k="Kilometer${(d*2)-1}" placeholder="KM Anfahrt"></div>
@@ -2714,7 +2733,7 @@ function dayTemplate(d){
     </div>
     <div class="row">
       <div class="field"><label>Pause Arbeit (Minuten)</label><input type="number" min="0" step="1" inputmode="numeric" data-k="PauseAZ${(d*2)-1}" placeholder="Minuten"></div>
-      <div class="field"><label>Arbeitszeit netto</label><input type="text" data-calc="wt${d}" readonly></div>
+      <div class="field field-calc"><label>Netto (berechnet)</label><input type="text" data-calc="wt${d}" readonly tabindex="-1" aria-readonly="true" aria-label="Arbeitszeit netto Tag ${d}"></div>
     </div>
 
     <div class="sectiontitle sectiontitle-row">
@@ -2732,13 +2751,13 @@ function dayTemplate(d){
     </div>
     <div class="row row-drive">
       <div class="field"><label>Pause während Rückfahrt (Minuten)</label><input type="number" min="0" step="1" inputmode="numeric" data-k="PauseRZ${d*2}" placeholder="Minuten"></div>
-      <div class="field"><label>Reisezeit ändern (Minuten)</label><input type="number" min="0" step="1" inputmode="numeric" data-route-override="back" placeholder="z. B. 90"></div>
+      <div class="field"><label>Manuell (Minuten)</label><input type="number" min="0" step="1" inputmode="numeric" data-route-override="back" placeholder="z. B. 90" aria-label="Reisezeit manuell Rückfahrt Tag ${d}"></div>
       <div class="field"><label for="overnightMarkBack${d}">Stau</label><input id="overnightMarkBack${d}" type="text" class="overnight-mark" data-overnight-mark="${d}" data-overnight-mark-dir="back" value="" placeholder="Stau" maxlength="12" aria-label="Stau Tag ${d} Rückfahrt" autocomplete="off" inputmode="text"></div>
-      <div class="field"><label>Reisezeit netto</label><input type="text" data-calc="rr${d}" readonly></div>
+      <div class="field field-calc"><label>Netto (berechnet)</label><input type="text" data-calc="rr${d}" readonly tabindex="-1" aria-readonly="true" aria-label="Reisezeit netto Rückfahrt Tag ${d}"></div>
     </div>
     <div class="row">
       <div class="field"><label>KM Rückfahrt</label><input type="number" inputmode="decimal" step="0.1" data-k="Kilometer${d*2}" placeholder="KM Rückfahrt"></div>
-      <div class="field"><label>Gesamtzeit</label><input type="text" data-calc="total${d}" readonly></div>
+      <div class="field field-calc"><label>Gesamtzeit (berechnet)</label><input type="text" data-calc="total${d}" readonly tabindex="-1" aria-readonly="true" aria-label="Gesamtzeit Tag ${d}"></div>
     </div>
     <div class="choice-group overnight-end">
       <label class="check"><input type="checkbox" data-overnight-day="${d}"> Übern.-kosten – Ja</label>
@@ -7093,7 +7112,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"5.7";
+  const APP_VERSION=window.SB_APP_VERSION||"5.8";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
