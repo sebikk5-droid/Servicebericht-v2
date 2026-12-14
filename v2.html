@@ -1407,20 +1407,29 @@ input.km-check,input.to-check,select.to-check{
 #pdfEmailModal.is-open,#historySaveModal.is-open,#pdfMissingModal.is-open,#whatsNewModal.is-open,
 #tokenModal.is-open,#routeModal.is-open,#companyEditModal.is-open,#machineSaveModal.is-open,
 #openBerichtModal.is-open,#openSlotTargetModal.is-open{display:flex}
+#openBerichtModal .token-sheet,#openSlotTargetModal .token-sheet{
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;
+}
 .open-bericht-search{
   width:100%;margin:8px 0 10px;min-height:44px;padding:10px 12px;
   border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-2);
   color:var(--text);font:inherit;font-size:15px;
+  touch-action:manipulation;-webkit-appearance:none;appearance:none;
 }
 .open-bericht-list{
   display:flex;flex-direction:column;gap:6px;max-height:min(42vh,320px);
   overflow:auto;-webkit-overflow-scrolling:touch;margin:0 0 4px;
+  touch-action:pan-y;overscroll-behavior:contain;
 }
 .open-bericht-pick,.open-slot-target-pick{
   display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;
   border:1px solid var(--border-strong);border-radius:12px;
   background:var(--surface-2);color:var(--text);font:inherit;font-size:14px;font-weight:650;
   cursor:pointer;line-height:1.25;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.open-slot-add,.open-slot-tab,.open-slot-tab-close{
+  touch-action:manipulation;
 }
 .open-bericht-pick:hover,.open-slot-target-pick:hover{background:var(--surface-3)}
 .open-bericht-pick.is-open{border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent-text)}
