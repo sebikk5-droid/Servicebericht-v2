@@ -1,4 +1,5 @@
-Servicebericht – aktualnie v6.1 (main).
+Servicebericht – aktualnie v6.2 (main).
+Fix: do 3 Berichtów jednocześnie (karty + pod Historie).
 Fix: Historie bez godziny – poprawki Berichtu nadpisują ten sam wpis/plik.
 UI: całkowicie nowy, nowoczesny wygląd (jasny motyw + przełącznik Dark Mode, nowe karty sekcji z ikonami, odświeżony nagłówek, tabela części, boxy dni, pasek podsumowań KPI, boczna nawigacja i modale).
 Fix: Netto/Gesamtzeit wyglądają jak wynik, nie jak pole do wpisywania.

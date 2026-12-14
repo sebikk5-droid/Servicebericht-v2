@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v6.1">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.2">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#e6edf6">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v6.1</title>
+  <title>Servicebericht v6.2</title>
 <script>
-window.SB_APP_VERSION="6.1";
+window.SB_APP_VERSION="6.2";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -826,6 +826,38 @@ button:active:not(:disabled){transform:scale(.98)}
 #historyActionOk.is-del,#historyActionOkBottom.is-del{background:var(--danger)}
 #historyFileInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);pointer-events:none}
 
+/* Offene Berichte (bis 3 gleichzeitig) */
+.open-slots-bar{
+  display:flex;align-items:center;gap:8px;margin:10px 0 0;padding-top:10px;
+  border-top:1px solid var(--border);
+}
+.open-slots-list{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+.open-slot-tab{
+  display:inline-flex;align-items:center;gap:4px;max-width:min(100%,220px);
+  height:34px;padding:0 6px 0 11px;border:1px solid var(--border-strong);border-radius:999px;
+  background:var(--surface-2);color:var(--text-2);font:inherit;font-size:12px;font-weight:700;
+  cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent;
+}
+.open-slot-tab:hover{background:var(--surface-3);color:var(--text)}
+.open-slot-tab.is-on{
+  background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-text);
+}
+.open-slot-tab-label{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;
+}
+.open-slot-tab-close{
+  flex:0 0 auto;width:22px;height:22px;margin:0;padding:0;border:0;border-radius:50%;
+  background:transparent;color:inherit;font-size:16px;font-weight:800;line-height:1;cursor:pointer;
+}
+.open-slot-tab-close:hover{background:var(--danger-soft);color:var(--danger-text)}
+.open-slot-add{
+  flex:0 0 auto;width:34px;height:34px;margin:0;padding:0;border:1px dashed var(--border-strong);
+  border-radius:999px;background:var(--surface);color:var(--accent-text);font-size:20px;font-weight:800;
+  line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.open-slot-add:hover{background:var(--accent-soft);border-color:var(--accent-border)}
+.open-slot-add:disabled{opacity:.4;cursor:default}
+
 /* Combo Boxes */
 .combo-box{position:relative}
 .combo-field{position:relative}
@@ -1601,7 +1633,7 @@ input.km-check,input.to-check,select.to-check{
       <div class="credit" id="appCredit" title="Neueste Version laden">
         <span class="credit-line">
           <span id="appCreditText">Created by S. Pawlina</span>
-          <span id="appCreditVer" class="app-ver">v6.1</span>
+          <span id="appCreditVer" class="app-ver">v6.2</span>
         </span>
         <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -1631,6 +1663,10 @@ input.km-check,input.to-check,select.to-check{
       <button type="button" id="historyDelete" class="history-file-btn">Löschen</button>
       <span id="historyActionOk" class="history-action-ok" aria-hidden="true"></span>
     </div>
+  </div>
+  <div id="openSlotsBar" class="open-slots-bar" aria-label="Offene Berichte">
+    <div id="openSlotsList" class="open-slots-list" role="tablist"></div>
+    <button type="button" id="openSlotAdd" class="open-slot-add" title="Weiteren Bericht öffnen (max. 3)" aria-label="Weiteren Bericht öffnen">+</button>
   </div>
 </section>
 <section class="card">
@@ -3163,7 +3199,8 @@ document.querySelector('[data-daybox="1"]')?.setAttribute("data-day-active","1")
 markReturnPauseToCheck(document.querySelector('[data-daybox="1"]'));
 markArrivalWorkEndToCheck(document.querySelector('[data-daybox="1"]'));
 syncDayDatesFromMainDate();
-function resetOpenForm(){
+function resetOpenForm(opts){
+  opts=opts||{};
   ["tokenModal","machineSaveModal","routeModal","companyEditModal","sigModal","pdfMissingModal","whatsNewModal","pdfEmailModal","historySaveModal","pdfPreviewModal"].forEach(id=>{
     const m=$(id);
     if(!m) return;
@@ -3235,14 +3272,18 @@ function resetOpenForm(){
   if(typeof syncAddressMapsBtn==="function") syncAddressMapsBtn();
   if(typeof window.finishFormReset==="function") window.finishFormReset();
   if(typeof window.syncPartsTableFromTextarea==="function") window.syncPartsTableFromTextarea();
-  const s=$("status");
-  if(s) s.textContent="Formular zurückgesetzt. Historie bleibt.";
-  const scroller=document.querySelector("main");
-  if(scroller) scroller.scrollTop=0;
+  if(!opts.quiet){
+    const s=$("status");
+    if(s) s.textContent="Formular zurückgesetzt. Historie bleibt.";
+  }
+  if(!opts.keepScroll){
+    const scroller=document.querySelector("main");
+    if(scroller) scroller.scrollTop=0;
+  }
 }
 window.resetOpenForm=resetOpenForm;
 $("resetForm")?.addEventListener("click",()=>{
-  if(!confirm("Formular wirklich zurücksetzen?\nHistorie bleibt erhalten.")) return;
+  if(!confirm("Formular wirklich zurücksetzen?\nHistorie bleibt erhalten.\nAndere offene Berichte bleiben.")) return;
   resetOpenForm();
 });
 ["street","city","customerSearch"].forEach(function(id){
@@ -6647,6 +6688,228 @@ finally{ window.__pdfBuilding=false; }
     setSelectedHistory(null, null);
   }
   window.clearSelectedHistory=clearSelectedHistory;
+
+  const MAX_OPEN_SLOTS=3;
+  const OPEN_SLOTS_KEY="servicebericht_open_slots_v1";
+  let openSlots=[];
+  let activeOpenSlot=0;
+  let openSlotsReady=false;
+  function newOpenSlotId(){
+    return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  }
+  function emptyOpenSlot(){
+    return {id:newOpenSlotId(), label:"Neu", data:null, historyIndex:null, fingerprint:""};
+  }
+  function slotLooksFilled(slot){
+    const d=slot && slot.data;
+    if(!d || typeof d!=="object") return false;
+    if(String(d.customerSearch||"").trim()) return true;
+    if(String(d.remarks||"").trim() || String(d.remarksPage2||"").trim()) return true;
+    if(String(d.machineNo||"").trim() || String(d.parts||"").trim()) return true;
+    if(d.__sigTech || d.__sigKunde) return true;
+    return Object.keys(d).some(function(k){
+      if(!/^(RZstart|RZende|AZstart|AZende)/.test(k)) return false;
+      const v=String(d[k]||"").trim();
+      return v && v!=="--:--";
+    });
+  }
+  function labelFromSlotData(data, historyIndex){
+    if(historyIndex!=null && historyIndex!==""){
+      const list=loadHistory();
+      const item=list[Number(historyIndex)];
+      if(item) return historyLabel(item);
+    }
+    if(data && typeof data==="object"){
+      const lab=historyLabel({data:data, savedAt:new Date().toISOString()});
+      if(lab && lab!=="Servicebericht") return lab;
+      const name=String(data.customerSearch||"").trim();
+      if(name) return name;
+    }
+    return "Neu";
+  }
+  function ensureOpenSlots(){
+    if(openSlots.length) return;
+    openSlots=[emptyOpenSlot()];
+    activeOpenSlot=0;
+  }
+  function persistOpenSlotsState(){
+    ensureOpenSlots();
+    try{
+      const payload=JSON.stringify({
+        savedAt:Date.now(),
+        active:activeOpenSlot,
+        slots:openSlots
+      });
+      localStorage.setItem(OPEN_SLOTS_KEY, payload);
+      sessionStorage.setItem(OPEN_SLOTS_KEY, payload);
+      // Live-Draft = aktiver Slot (Rückwärtskompatibilität)
+      const cur=openSlots[activeOpenSlot];
+      if(cur && cur.data){
+        const live=JSON.stringify({savedAt:Date.now(), data:cur.data});
+        localStorage.setItem(LIVE_KEY, live);
+        sessionStorage.setItem(LIVE_KEY, live);
+      }
+    }catch(e){}
+  }
+  function readOpenSlotsState(){
+    try{
+      const raw=sessionStorage.getItem(OPEN_SLOTS_KEY)||localStorage.getItem(OPEN_SLOTS_KEY);
+      if(raw){
+        const o=JSON.parse(raw);
+        if(o && Array.isArray(o.slots) && o.slots.length){
+          openSlots=o.slots.slice(0, MAX_OPEN_SLOTS).map(function(s){
+            return {
+              id:s && s.id ? s.id : newOpenSlotId(),
+              label:String((s && s.label)||"Neu"),
+              data:s && s.data && typeof s.data==="object" ? s.data : null,
+              historyIndex:s && s.historyIndex!=null && s.historyIndex!=="" ? Number(s.historyIndex) : null,
+              fingerprint:String((s && s.fingerprint)||"")
+            };
+          });
+          activeOpenSlot=Math.max(0, Math.min(openSlots.length-1, Number(o.active)||0));
+          return true;
+        }
+      }
+    }catch(e){}
+    return false;
+  }
+  function stashActiveOpenSlot(){
+    ensureOpenSlots();
+    const data=typeof collectForm==="function" ? collectForm() : null;
+    const hist=selectedHistory;
+    openSlots[activeOpenSlot]={
+      id:openSlots[activeOpenSlot].id || newOpenSlotId(),
+      label:labelFromSlotData(data, hist),
+      data:data,
+      historyIndex:hist,
+      fingerprint:window.sbHistorySavedFingerprint||""
+    };
+    persistOpenSlotsState();
+  }
+  function applyOpenSlot(slot){
+    const data=slot && slot.data;
+    if(data) applyForm(data);
+    else if(typeof window.resetOpenForm==="function") window.resetOpenForm({quiet:true, keepScroll:true});
+    if(slot && slot.historyIndex!=null && !Number.isNaN(Number(slot.historyIndex))){
+      const list=loadHistory();
+      const item=list[Number(slot.historyIndex)];
+      if(item) setSelectedHistory(Number(slot.historyIndex), item);
+      else setSelectedHistory(null, null);
+    }else setSelectedHistory(null, null);
+    window.sbHistorySavedFingerprint=slot && slot.fingerprint ? slot.fingerprint : "";
+    if(typeof window.invalidateStashedPdf==="function") window.invalidateStashedPdf();
+  }
+  function renderOpenSlotsBar(){
+    const listEl=document.getElementById("openSlotsList");
+    const addBtn=document.getElementById("openSlotAdd");
+    if(!listEl) return;
+    ensureOpenSlots();
+    listEl.innerHTML="";
+    openSlots.forEach(function(slot, i){
+      const tab=document.createElement("button");
+      tab.type="button";
+      tab.className="open-slot-tab"+(i===activeOpenSlot ? " is-on" : "");
+      tab.setAttribute("role","tab");
+      tab.setAttribute("aria-selected", i===activeOpenSlot ? "true" : "false");
+      tab.title=slot.label||("Bericht "+(i+1));
+      const lab=document.createElement("span");
+      lab.className="open-slot-tab-label";
+      lab.textContent=slot.label||("Bericht "+(i+1));
+      tab.appendChild(lab);
+      if(openSlots.length>1){
+        const close=document.createElement("button");
+        close.type="button";
+        close.className="open-slot-tab-close";
+        close.setAttribute("aria-label","Bericht schließen");
+        close.title="Schließen";
+        close.textContent="×";
+        close.addEventListener("click", function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          closeOpenSlot(i);
+        });
+        tab.appendChild(close);
+      }
+      tab.addEventListener("click", function(){ switchOpenSlot(i); });
+      listEl.appendChild(tab);
+    });
+    if(addBtn) addBtn.disabled=openSlots.length>=MAX_OPEN_SLOTS;
+  }
+  function switchOpenSlot(index){
+    ensureOpenSlots();
+    const i=Number(index);
+    if(!Number.isFinite(i) || i<0 || i>=openSlots.length || i===activeOpenSlot) return;
+    stashActiveOpenSlot();
+    activeOpenSlot=i;
+    applyOpenSlot(openSlots[activeOpenSlot]);
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+    const s=$("status");
+    if(s) s.textContent="Bericht "+(i+1)+" aktiv.";
+  }
+  function addOpenSlot(){
+    ensureOpenSlots();
+    if(openSlots.length>=MAX_OPEN_SLOTS){
+      alert("Maximal 3 Berichte gleichzeitig.");
+      return false;
+    }
+    stashActiveOpenSlot();
+    openSlots.push(emptyOpenSlot());
+    activeOpenSlot=openSlots.length-1;
+    applyOpenSlot(openSlots[activeOpenSlot]);
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+    const s=$("status");
+    if(s) s.textContent="Neuer Bericht geöffnet ("+openSlots.length+"/"+MAX_OPEN_SLOTS+").";
+    return true;
+  }
+  function closeOpenSlot(index){
+    ensureOpenSlots();
+    const i=Number(index);
+    if(!Number.isFinite(i) || i<0 || i>=openSlots.length) return;
+    if(openSlots.length<=1){
+      if(!confirm("Diesen Bericht leeren?")) return;
+      if(typeof window.resetOpenForm==="function") window.resetOpenForm({keepSlots:true});
+      openSlots[0]=emptyOpenSlot();
+      activeOpenSlot=0;
+      persistOpenSlotsState();
+      renderOpenSlotsBar();
+      return;
+    }
+    if(i===activeOpenSlot) stashActiveOpenSlot();
+    else if(slotLooksFilled(openSlots[i]) && !confirm("Offenen Bericht schließen?")) return;
+    openSlots.splice(i,1);
+    if(activeOpenSlot>i) activeOpenSlot--;
+    else if(activeOpenSlot>=openSlots.length) activeOpenSlot=openSlots.length-1;
+    applyOpenSlot(openSlots[activeOpenSlot]);
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+  }
+  function syncActiveOpenSlotMeta(){
+    ensureOpenSlots();
+    const data=typeof collectForm==="function" ? collectForm() : null;
+    openSlots[activeOpenSlot]={
+      id:openSlots[activeOpenSlot].id || newOpenSlotId(),
+      label:labelFromSlotData(data, selectedHistory),
+      data:data,
+      historyIndex:selectedHistory,
+      fingerprint:window.sbHistorySavedFingerprint||""
+    };
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+  }
+  window.sbAfterFormReset=function(){
+    if(!openSlotsReady) return;
+    ensureOpenSlots();
+    const keepId=openSlots[activeOpenSlot] && openSlots[activeOpenSlot].id;
+    openSlots[activeOpenSlot]=emptyOpenSlot();
+    if(keepId) openSlots[activeOpenSlot].id=keepId;
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+  };
+  window.addOpenBerichtSlot=addOpenSlot;
+  window.syncOpenBerichtSlots=syncActiveOpenSlotMeta;
+
   function refresh(keepValue){
     const list=loadHistory();
     const prev=keepValue!=null && keepValue!=="" ? Number(keepValue) : selectedHistory;
@@ -6661,12 +6924,30 @@ finally{ window.__pdfBuilding=false; }
       alert("Dieser Bericht konnte nicht geladen werden.");
       return;
     }
+    ensureOpenSlots();
+    stashActiveOpenSlot();
+    const already=openSlots.findIndex(function(s){ return s && s.historyIndex!=null && Number(s.historyIndex)===Number(index); });
+    if(already>=0){
+      activeOpenSlot=already;
+      applyOpenSlot(openSlots[activeOpenSlot]);
+      persistOpenSlotsState();
+      renderOpenSlotsBar();
+      $("status").textContent="Bericht ist schon geöffnet.";
+      return;
+    }
+    if(slotLooksFilled(openSlots[activeOpenSlot]) && openSlots.length<MAX_OPEN_SLOTS){
+      openSlots.push(emptyOpenSlot());
+      activeOpenSlot=openSlots.length-1;
+    }else if(slotLooksFilled(openSlots[activeOpenSlot]) && openSlots.length>=MAX_OPEN_SLOTS){
+      if(!confirm("Schon 3 Berichte offen. Aktuellen Bericht ersetzen?")) return;
+    }
     applyForm(data);
     setSelectedHistory(index, item);
     if(typeof window.currentPdfFingerprint==="function")
       window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+    syncActiveOpenSlotMeta();
     if(typeof window.saveLiveDraft==="function") window.saveLiveDraft();
-    $("status").textContent="Bericht wurde geöffnet.";
+    $("status").textContent="Bericht wurde geöffnet ("+openSlots.length+"/"+MAX_OPEN_SLOTS+").";
   }
   function importPayloadText(text){
     if(!text) return;
@@ -6687,9 +6968,16 @@ finally{ window.__pdfBuilding=false; }
     saveHistory(list);
     refresh(imported ? "0" : "");
     if(imported){
+      ensureOpenSlots();
+      stashActiveOpenSlot();
+      if(slotLooksFilled(openSlots[activeOpenSlot]) && openSlots.length<MAX_OPEN_SLOTS){
+        openSlots.push(emptyOpenSlot());
+        activeOpenSlot=openSlots.length-1;
+      }
       applyForm(historyItemData(imported));
       if(typeof window.currentPdfFingerprint==="function")
         window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+      syncActiveOpenSlotMeta();
       $("status").textContent="Bericht wurde geöffnet.";
     }else{
       $("status").textContent="Historie wurde importiert.";
@@ -7064,6 +7352,7 @@ finally{ window.__pdfBuilding=false; }
       const inApp=await saveHistory(list, {deferIdb});
       if(inApp && typeof window.currentPdfFingerprint==="function")
         window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+      if(typeof syncActiveOpenSlotMeta==="function") syncActiveOpenSlotMeta();
       showHistoryActionOk("ok");
       if(opts.skipFile){
         if(deferIdb) persistHistoryIdb(historyMem).catch(function(){});
@@ -7155,6 +7444,10 @@ finally{ window.__pdfBuilding=false; }
     function saveLiveDraft(){
       if(resetting()) return;
       try{
+        if(openSlotsReady){
+          stashActiveOpenSlot();
+          return;
+        }
         const payload=JSON.stringify({savedAt:Date.now(), data:collectForm()});
         localStorage.setItem(LIVE_KEY, payload);
         sessionStorage.setItem(LIVE_KEY, payload);
@@ -7172,6 +7465,13 @@ finally{ window.__pdfBuilding=false; }
       if(resetting()){
         consumeResetFlag();
         return false;
+      }
+      if(openSlotsReady && openSlots.length){
+        if(liveDraftApplied && !force) return false;
+        liveDraftApplied=true;
+        applyOpenSlot(openSlots[activeOpenSlot]);
+        renderOpenSlotsBar();
+        return !!openSlots[activeOpenSlot]?.data;
       }
       const data=readLiveDraft();
       if(!data) return false;
@@ -7205,6 +7505,7 @@ finally{ window.__pdfBuilding=false; }
     window.finishFormReset=function(){
       consumeResetFlag();
       if(typeof window.syncEmailCopyRow==="function") window.syncEmailCopyRow();
+      if(typeof window.sbAfterFormReset==="function") window.sbAfterFormReset();
     };
     document.addEventListener("input",()=>{
       if(resetting()) return;
@@ -7219,11 +7520,29 @@ finally{ window.__pdfBuilding=false; }
       restoreLiveDraft(false);
       if(typeof window.paintDayJumps==="function") window.paintDayJumps();
     });
+
+    // Offene Berichte (max. 3): State laden, UI binden, dann Draft wiederherstellen.
+    if(!readOpenSlotsState()){
+      const legacy=readLiveDraft();
+      openSlots=[emptyOpenSlot()];
+      if(legacy){
+        openSlots[0].data=legacy;
+        openSlots[0].label=labelFromSlotData(legacy, null);
+      }
+      activeOpenSlot=0;
+    }
+    openSlotsReady=true;
+    document.getElementById("openSlotAdd")?.addEventListener("click", function(e){
+      e.preventDefault();
+      addOpenSlot();
+    });
     restoreLiveDraft(false);
+    renderOpenSlotsBar();
     if(typeof window.paintDayJumps==="function") window.paintDayJumps();
     // Spät noch einmal: KM/Zeiten können nach Firmen-Select nachgezogen werden.
     setTimeout(function(){
       if(typeof window.paintDayJumps==="function") window.paintDayJumps();
+      syncActiveOpenSlotMeta();
     }, 400);
     syncComboValue(combo, input);
   }
@@ -7449,7 +7768,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"6.1";
+  const APP_VERSION=window.SB_APP_VERSION||"6.2";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
