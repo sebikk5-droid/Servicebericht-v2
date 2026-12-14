@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Servicebericht v6.0">
 <meta name="apple-touch-fullscreen" content="yes">
-<meta name="theme-color" content="#f8fafc">
+<meta name="theme-color" content="#e6edf6">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <link rel="manifest" href="manifest-v2.webmanifest">
@@ -28,14 +28,14 @@ window.SB_GITHUB_MAIN_RAW="https://raw.githubusercontent.com/sebikk5-droid/Servi
     var theme=(saved==="dark" || saved==="light") ? saved : "light";
     document.documentElement.setAttribute("data-theme", theme);
     var mc=document.querySelector('meta[name="theme-color"]');
-    if(mc) mc.setAttribute("content", theme==="dark" ? "#0f172a" : "#f8fafc");
+    if(mc) mc.setAttribute("content", theme==="dark" ? "#0f172a" : "#e6edf6");
   }catch(e){}
   window.sbSetTheme=function(mode){
     var next=(mode==="dark") ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", next);
     try{ localStorage.setItem("sb_theme", next); }catch(e){}
     var mc=document.querySelector('meta[name="theme-color"]');
-    if(mc) mc.setAttribute("content", next==="dark" ? "#0f172a" : "#f8fafc");
+    if(mc) mc.setAttribute("content", next==="dark" ? "#0f172a" : "#e6edf6");
     var btn=document.getElementById("themeToggleBtn");
     if(btn){
       var isDark=(next==="dark");
@@ -291,75 +291,75 @@ window.sbReloadHeld=function(){
 <style>
 :root{
   color-scheme:light;
-  --bg:#f1f5f9;
-  --bg-accent:radial-gradient(900px 420px at 12% -8%, rgba(37,99,235,.09), transparent 62%), radial-gradient(760px 380px at 92% 4%, rgba(14,165,233,.07), transparent 60%);
-  --surface:#ffffff;
-  --surface-2:#f8fafc;
-  --surface-3:#eef2f7;
-  --header-bg:rgba(255,255,255,.86);
-  --dock-bg:rgba(255,255,255,.92);
-  --nav-bg:rgba(255,255,255,.86);
-  --backdrop:rgba(15,23,42,.48);
-  --border:rgba(15,23,42,.09);
-  --border-strong:rgba(15,23,42,.15);
-  --input-bg:#f8fafc;
-  --input-hover-bg:#ffffff;
-  --input-focus-bg:#ffffff;
-  --input-border:#cbd5e1;
-  --input-ro-bg:#f1f5f9;
-  --input-ro-border:#dbe2ea;
-  --calc-bg:#eef2f7;
-  --calc-border:#cbd5e1;
+  --bg:#dce4ef;
+  --bg-accent:radial-gradient(960px 480px at 10% -8%, rgba(37,99,235,.14), transparent 60%), radial-gradient(820px 420px at 92% 6%, rgba(14,165,233,.11), transparent 58%), linear-gradient(180deg, #d9e2ee 0%, #e3eaf3 48%, #d8e1ed 100%);
+  --surface:#f5f8fc;
+  --surface-2:#eaf0f7;
+  --surface-3:#dfe7f1;
+  --header-bg:rgba(236,242,249,.90);
+  --dock-bg:rgba(236,242,249,.94);
+  --nav-bg:rgba(241,245,251,.90);
+  --backdrop:rgba(15,23,42,.50);
+  --border:rgba(15,23,42,.10);
+  --border-strong:rgba(15,23,42,.17);
+  --input-bg:#e8eef6;
+  --input-hover-bg:#eef3f9;
+  --input-focus-bg:#fbfdff;
+  --input-border:#bac8d9;
+  --input-ro-bg:#e1e8f2;
+  --input-ro-border:#c5d1e0;
+  --calc-bg:#dfe7f1;
+  --calc-border:#9eb1c8;
   --calc-text:#1e293b;
-  --calc-label:#64748b;
+  --calc-label:#475569;
   --text:#0f172a;
-  --text-2:#475569;
-  --text-muted:#64748b;
-  --placeholder:#64748b;
+  --text-2:#3f4f66;
+  --text-muted:#57677d;
+  --placeholder:#53637a;
   --accent:#1d4ed8;
   --accent-hover:#1e40af;
   --accent-active:#1e3a8a;
-  --accent-soft:#eff6ff;
-  --accent-soft-2:#dbeafe;
-  --accent-border:#bfdbfe;
+  --accent-soft:#e4eeff;
+  --accent-soft-2:#d2e3ff;
+  --accent-border:#a8c5f8;
   --accent-text:#1d4ed8;
   --accent-ring:rgba(37,99,235,.22);
   --primary-bg:#0f172a;
   --primary-hover:#1e293b;
   --primary-text:#ffffff;
-  --neutral-bg:#e2e8f0;
-  --neutral-hover:#cbd5e1;
+  --neutral-bg:#d6e0ec;
+  --neutral-hover:#c4d2e3;
   --neutral-text:#1e293b;
   --success:#16a34a;
-  --success-soft:#dcfce7;
-  --success-border:#86efac;
-  --success-text:#15803d;
+  --success-soft:#d6f5e1;
+  --success-border:#7ad99c;
+  --success-text:#157038;
   --danger:#dc2626;
   --danger-hover:#b91c1c;
-  --danger-soft:#fee2e2;
-  --danger-border:#fecaca;
-  --danger-text:#b91c1c;
-  --warn-bg:#fffbeb;
-  --warn-bg-strong:#fef3c7;
-  --warn-border:#f59e0b;
-  --warn-text:#78350f;
-  --offline-bg:#ffedd5;
+  --danger-soft:#fce1e1;
+  --danger-border:#f7b4b4;
+  --danger-text:#b41d1d;
+  --warn-bg:#fef7dc;
+  --warn-bg-strong:#fdebb0;
+  --warn-border:#e59e12;
+  --warn-text:#73390b;
+  --offline-bg:#fde6ce;
   --offline-text:#9a3412;
   --offline-dot:#f97316;
-  --day-bg:#f4f8ff;
-  --day-surface:#ffffff;
-  --day-border:#c7dbfa;
-  --day-divider:#dbeafe;
-  --day-head-bg:rgba(29,78,216,.055);
-  --parts-head-bg:#f1f5f9;
-  --parts-sub-bg:#f8fafc;
-  --pdf-stage:#cbd5e1;
-  --sig-paper:#ffffff;
-  --sig-border:#cbd5e1;
-  --shadow-card:0 1px 2px rgba(15,23,42,.04), 0 8px 24px -8px rgba(15,23,42,.07);
-  --shadow-pop:0 14px 34px -6px rgba(15,23,42,.18), 0 4px 12px rgba(15,23,42,.07);
-  --shadow-dock:0 -8px 26px rgba(15,23,42,.08);
-  --shadow-nav:0 6px 22px rgba(15,23,42,.14);
+  --day-bg:#e5eefb;
+  --day-surface:#f2f6fc;
+  --day-border:#aac4ea;
+  --day-divider:#c3d7f3;
+  --day-head-bg:rgba(29,78,216,.09);
+  --parts-head-bg:#e1eaf5;
+  --parts-sub-bg:#eaf0f8;
+  --pdf-stage:#b9c6d6;
+  --sig-paper:#fbfcfe;
+  --sig-border:#b4c3d6;
+  --shadow-card:0 1px 2px rgba(15,23,42,.06), 0 10px 26px -10px rgba(15,23,42,.13);
+  --shadow-pop:0 16px 36px -6px rgba(15,23,42,.22), 0 4px 12px rgba(15,23,42,.09);
+  --shadow-dock:0 -8px 26px rgba(15,23,42,.11);
+  --shadow-nav:0 6px 22px rgba(15,23,42,.16);
   --radius-card:18px;
   --radius-input:11px;
   --radius-btn:11px;
@@ -1102,7 +1102,7 @@ button:active:not(:disabled){transform:scale(.98)}
   color:var(--calc-label);font-weight:700!important;
 }
 .daybox input[data-route-override]{
-  background:var(--input-focus-bg);
+  background:var(--day-surface);
   border-color:var(--accent-border);
 }
 
