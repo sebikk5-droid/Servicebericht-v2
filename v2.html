@@ -3314,7 +3314,7 @@ function resetOpenForm(opts){
   if(typeof recalcTimes==="function") recalcTimes();
   if(typeof syncCompanySaveButton==="function") syncCompanySaveButton();
   if(typeof syncAddressMapsBtn==="function") syncAddressMapsBtn();
-  if(typeof window.finishFormReset==="function") window.finishFormReset();
+  if(typeof window.finishFormReset==="function") window.finishFormReset(opts);
   if(typeof window.syncPartsTableFromTextarea==="function") window.syncPartsTableFromTextarea();
   if(!opts.quiet){
     const s=$("status");
@@ -3885,8 +3885,16 @@ function bindCompanySelect(){
     if(typeof syncCompanySaveButton==="function") syncCompanySaveButton();
     if(typeof window.refreshCustomerEmails==="function"){
       window.refreshCustomerEmails("replace");
-      if(typeof window.pullCustomerEmails==="function")
-        window.pullCustomerEmails().then(()=>window.refreshCustomerEmails()).catch(()=>{});
+      if(typeof window.pullCustomerEmails==="function"){
+        // Nach Tab-Wechsel nicht die E-Mail des anderen Berichts überschreiben.
+        const slotToken=window.__sbOpenSlotToken||0;
+        const firmaAtChange=String($("customerSearch")?.value||"");
+        window.pullCustomerEmails().then(function(){
+          if((window.__sbOpenSlotToken||0)!==slotToken) return;
+          if(String($("customerSearch")?.value||"")!==firmaAtChange) return;
+          window.refreshCustomerEmails();
+        }).catch(function(){});
+      }
     }
     syncAddressMapsBtn();
   };
@@ -6515,8 +6523,38 @@ finally{ window.__pdfBuilding=false; }
     }
     return null;
   }
-  function applyForm(data){
+  function applyForm(data, opts){
     if(!data || typeof data!=="object") return;
+    opts=opts||{};
+    // replace: zuerst DOM leeren, damit Werte vom anderen Tab nicht „kleben“ bleiben
+    // (z.B. E-Mail, Straße, Maschine).
+    if(opts.replace){
+      if(typeof window.clearSignatures==="function") window.clearSignatures();
+      if(typeof window.clearMachineFields==="function") window.clearMachineFields();
+      const keep={historyFileInput:1, historySearch:1};
+      document.querySelectorAll("input, textarea, select").forEach(el=>{
+        if(keep[el.id]) return;
+        if(el.closest && el.closest("#times")) return;
+        if(el.id==="company"){ el.value=""; return; }
+        if(el.type==="checkbox" || el.type==="radio"){
+          el.checked=false;
+          const label=el.closest(".choice-opt");
+          if(label) label.classList.remove("is-on");
+          return;
+        }
+        if(el.type==="file" || el.type==="hidden") return;
+        el.value="";
+        if(el.dataset){
+          delete el.dataset.kmManual;
+          delete el.dataset.pauseManual;
+          delete el.dataset.manual;
+          delete el.dataset.unlocked;
+          delete el.dataset.savedEmail;
+          delete el.dataset.emailMode;
+        }
+      });
+      window.selectedCustomerEmail="";
+    }
     const target=Math.max(1,Math.min(6,Number(data.__visibleDays)||1));
     const times=document.getElementById("times");
     const addBtn=document.getElementById("addDay");
@@ -6830,10 +6868,45 @@ finally{ window.__pdfBuilding=false; }
     };
     persistOpenSlotsState();
   }
+  function syncSlotContactGlobals(data){
+    // selectedCustomerEmail sonst aus anderem Tab „kleben“ bleiben.
+    const mail=data && typeof data==="object" ? String(data.customerEmail||"").trim() : "";
+    const emailEl=document.getElementById("customerEmail");
+    if(emailEl && String(emailEl.value||"").trim()!==mail) emailEl.value=mail;
+    window.selectedCustomerEmail=mail;
+    const emailBox=document.getElementById("customerEmailBox");
+    if(emailBox) emailBox.classList.toggle("has-value", !!mail);
+    if(typeof window.syncEmailCopyRow==="function") window.syncEmailCopyRow();
+  }
+  function remapOpenSlotHistoryIndexes(mutate){
+    if(typeof mutate!=="function" || !openSlots.length) return;
+    openSlots.forEach(function(slot){
+      if(!slot || slot.historyIndex==null || slot.historyIndex==="") return;
+      const next=mutate(Number(slot.historyIndex));
+      slot.historyIndex=(next==null || Number.isNaN(Number(next))) ? null : Number(next);
+    });
+  }
+  function onHistoryUnshifted(){
+    // Neuer Eintrag bei Index 0 → alle gespeicherten Indizes +1.
+    remapOpenSlotHistoryIndexes(function(i){ return i+1; });
+  }
+  function onHistoryDeletedAt(idx){
+    const del=Number(idx);
+    if(!Number.isFinite(del)) return;
+    remapOpenSlotHistoryIndexes(function(i){
+      if(i===del) return null;
+      if(i>del) return i-1;
+      return i;
+    });
+  }
   function applyOpenSlot(slot){
+    // Abbruch verzögerter Draft-Writes vom vorherigen Tab.
+    if(typeof window.sbCancelLiveDraftTimer==="function") window.sbCancelLiveDraftTimer();
+    window.__sbOpenSlotToken=(window.__sbOpenSlotToken||0)+1;
     const data=slot && slot.data;
-    if(data) applyForm(data);
-    else if(typeof window.resetOpenForm==="function") window.resetOpenForm({quiet:true, keepScroll:true});
+    if(data) applyForm(data, {replace:true});
+    else if(typeof window.resetOpenForm==="function") window.resetOpenForm({quiet:true, keepScroll:true, keepSlots:true});
+    syncSlotContactGlobals(data);
     if(slot && slot.historyIndex!=null && !Number.isNaN(Number(slot.historyIndex))){
       const list=loadHistory();
       const item=list[Number(slot.historyIndex)];
@@ -7026,7 +7099,8 @@ finally{ window.__pdfBuilding=false; }
     });
   }
   function applyHistoryToSlot(index, item, data){
-    applyForm(data);
+    applyForm(data, {replace:true});
+    syncSlotContactGlobals(data);
     setSelectedHistory(index, item);
     if(typeof window.currentPdfFingerprint==="function")
       window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
@@ -7070,8 +7144,9 @@ finally{ window.__pdfBuilding=false; }
     persistOpenSlotsState();
     renderOpenSlotsBar();
   }
-  window.sbAfterFormReset=function(){
+  window.sbAfterFormReset=function(opts){
     if(!openSlotsReady) return;
+    if(opts && opts.keepSlots) return;
     ensureOpenSlots();
     const keepId=openSlots[activeOpenSlot] && openSlots[activeOpenSlot].id;
     openSlots[activeOpenSlot]=emptyOpenSlot();
@@ -7104,10 +7179,16 @@ finally{ window.__pdfBuilding=false; }
     stashActiveOpenSlot();
     const already=openSlots.findIndex(function(s){ return s && s.historyIndex!=null && Number(s.historyIndex)===Number(index); });
     if(already>=0){
+      // Schon offen: Tab aktivieren; bei Historie-Auswahl Inhalt aus Historie neu laden
+      // (sonst können lokale Slot-Reste / fehlende E-Mail kleben bleiben).
       activeOpenSlot=already;
-      applyOpenSlot(openSlots[activeOpenSlot]);
-      persistOpenSlotsState();
-      renderOpenSlotsBar();
+      if(mode==="replace"){
+        applyHistoryToSlot(index, item, data);
+      }else{
+        applyOpenSlot(openSlots[activeOpenSlot]);
+        persistOpenSlotsState();
+        renderOpenSlotsBar();
+      }
       $("status").textContent="Bericht ist schon geöffnet.";
       return;
     }
@@ -7138,7 +7219,10 @@ finally{ window.__pdfBuilding=false; }
     if(imported){
       const existing=findHistoryReplaceIndex(list, imported, null);
       if(existing!=null) list[existing]=imported;
-      else list.unshift(imported);
+      else{
+        list.unshift(imported);
+        if(typeof onHistoryUnshifted==="function") onHistoryUnshifted();
+      }
     }
     saveHistory(list);
     refresh(imported ? "0" : "");
@@ -7149,7 +7233,9 @@ finally{ window.__pdfBuilding=false; }
         openSlots.push(emptyOpenSlot());
         activeOpenSlot=openSlots.length-1;
       }
-      applyForm(historyItemData(imported));
+      const importedData=historyItemData(imported);
+      applyForm(importedData, {replace:true});
+      syncSlotContactGlobals(importedData);
       if(typeof window.currentPdfFingerprint==="function")
         window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
       syncActiveOpenSlotMeta();
@@ -7520,6 +7606,8 @@ finally{ window.__pdfBuilding=false; }
         setSelectedHistory(Number(idx), item);
       }else{
         list.unshift(item);
+        // Andere offene Tabs behalten korrekte Historie-Indizes.
+        if(typeof onHistoryUnshifted==="function") onHistoryUnshifted();
         setSelectedHistory(0, item);
       }
       const shareNow=isIosDevice() && !opts.skipFile;
@@ -7586,7 +7674,9 @@ finally{ window.__pdfBuilding=false; }
       if(!confirm("Diesen Bericht aus der Historie löschen?")) return;
       list.splice(idx,1);
       saveHistory(list);
+      if(typeof onHistoryDeletedAt==="function") onHistoryDeletedAt(idx);
       setSelectedHistory(null, null);
+      if(typeof syncActiveOpenSlotMeta==="function") syncActiveOpenSlotMeta();
       closeResults();
       showHistoryActionOk("del");
       $("status").textContent="Bericht gelöscht.";
@@ -7616,6 +7706,11 @@ finally{ window.__pdfBuilding=false; }
       liveDraftApplied=true;
       clearFormPersistence();
     }
+    function cancelLiveDraftTimer(){
+      clearTimeout(saveTimer);
+      saveTimer=0;
+    }
+    window.sbCancelLiveDraftTimer=cancelLiveDraftTimer;
     function saveLiveDraft(){
       if(resetting()) return;
       try{
@@ -7677,10 +7772,10 @@ finally{ window.__pdfBuilding=false; }
       liveDraftApplied=true;
       clearFormPersistence();
     };
-    window.finishFormReset=function(){
+    window.finishFormReset=function(opts){
       consumeResetFlag();
       if(typeof window.syncEmailCopyRow==="function") window.syncEmailCopyRow();
-      if(typeof window.sbAfterFormReset==="function") window.sbAfterFormReset();
+      if(typeof window.sbAfterFormReset==="function") window.sbAfterFormReset(opts);
     };
     document.addEventListener("input",()=>{
       if(resetting()) return;
