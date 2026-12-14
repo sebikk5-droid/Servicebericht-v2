@@ -6045,6 +6045,8 @@ if(window.__pdfBuilding){
   // Stale/mismatched build — fall through and rebuild.
 }
 window.__pdfBuilding=true;
+const pdfBuildSlotToken=window.__sbOpenSlotToken||0;
+const pdfBuildFingerprint=typeof window.currentPdfFingerprint==="function" ? window.currentPdfFingerprint() : "";
 $("status").textContent="PDF wird erstellt…";
 try{
   if(!window.PDFLib){
@@ -6307,6 +6309,16 @@ await embedSignatures(pdf, sigBoxes);
 scrubPdfForAdobePrint(pdf);
 forceWinAnsiHelvetica(pdf);
 let out=await pdf.save({useObjectStreams:false, updateFieldAppearances:false});
+// Tab gewechselt während Build → PDF verwerfen (sonst falsches PDF + Fingerprint).
+if((window.__sbOpenSlotToken||0)!==pdfBuildSlotToken){
+  lastPdfBlob=null;
+  lastPdfBemBlob=null;
+  window.lastPdfBemBlob=null;
+  window.lastPdfFormFingerprint="";
+  window.lastPdfPageCount=0;
+  $("status").textContent="PDF verworfen – Tab wurde während der Erstellung gewechselt.";
+  return;
+}
 lastPdfBlob=new Blob([out],{type:"application/pdf"});
 lastPdfBemBlob=null;
 window.lastPdfBemBlob=null;
@@ -6350,9 +6362,21 @@ if(twoPdfs){
   lastPdfBemBlob=null;
   window.lastPdfBemBlob=null;
 }
+if((window.__sbOpenSlotToken||0)!==pdfBuildSlotToken){
+  lastPdfBlob=null;
+  lastPdfBemBlob=null;
+  window.lastPdfBemBlob=null;
+  window.lastPdfFormFingerprint="";
+  window.lastPdfPageCount=0;
+  $("status").textContent="PDF verworfen – Tab wurde während der Erstellung gewechselt.";
+  return;
+}
 window.lastPdfPageCount=twoPdfs ? 2 : 1;
 if(typeof window.stashGeneratedPdf==="function"){
-  await window.stashGeneratedPdf(lastPdfBlob, typeof pdfFileName==="function"?pdfFileName():"Servicebericht.pdf");
+  await window.stashGeneratedPdf(lastPdfBlob, typeof pdfFileName==="function"?pdfFileName():"Servicebericht.pdf", {
+    slotToken:pdfBuildSlotToken,
+    fingerprint:pdfBuildFingerprint
+  });
 }
 if(twoPdfs && bemerkungLeftover.length && !String($("remarksPage2")?.value||"").trim()){
   $("status").textContent="Fertig – 1 PDF mit 2 Seiten (Rest von Seite 1 auf Blatt 2).";
@@ -6568,10 +6592,20 @@ finally{ window.__pdfBuilding=false; }
     const target=Math.max(1,Math.min(6,Number(data.__visibleDays)||1));
     const times=document.getElementById("times");
     const addBtn=document.getElementById("addDay");
-    times.querySelectorAll("[data-daybox]").forEach(box=>{
-      if(box.getAttribute("data-daybox")!=="1") box.remove();
-    });
-    visibleDays=1;
+    // Tage komplett neu aufbauen – sonst bleiben Uhrzeiten/KM vom anderen Tab stehen.
+    if(opts.replace && times && addBtn){
+      times.querySelectorAll("[data-daybox]").forEach(box=>box.remove());
+      addBtn.insertAdjacentHTML("beforebegin", dayTemplate(1));
+      initQuarterTimeSelects(times);
+      const fresh=times.querySelector('[data-daybox="1"]');
+      if(fresh) fresh.setAttribute("data-day-active","1");
+      visibleDays=1;
+    }else{
+      times.querySelectorAll("[data-daybox]").forEach(box=>{
+        if(box.getAttribute("data-daybox")!=="1") box.remove();
+      });
+      visibleDays=1;
+    }
     while(visibleDays<target){
       const d=visibleDays+1;
       addBtn.insertAdjacentHTML("beforebegin",dayTemplate(d));
@@ -6655,10 +6689,16 @@ finally{ window.__pdfBuilding=false; }
           if(String(pause.value||"").trim()==="" && hasTimes) pause.value="45";
           if(String(pause.value||"").trim()!=="") pause.classList.add("pause-rueck-check");
         }
+        // Gespeicherte KM gegen Listen-Sync schützen, wenn Flag fehlt.
+        box.querySelectorAll('input[data-k^="Kilometer"]').forEach(function(kmEl){
+          if(String(kmEl.value||"").trim()!=="" && kmEl.dataset.kmManual!=="1")
+            kmEl.dataset.kmManual="1";
+        });
       }
       if(typeof markArrivalWorkEndToCheck==="function") markArrivalWorkEndToCheck(box, true);
     });
-    if(typeof recalcTimes==="function") recalcTimes();
+    // Nach Restore keine KM aus Kundenliste nachziehen (skipKmSync).
+    if(typeof recalcTimes==="function") recalcTimes(opts.replace ? {skipKmSync:true} : undefined);
     document.querySelectorAll("#choices input[type=checkbox]").forEach(el=>{
       const label=el.closest(".choice-opt");
       if(label) label.classList.toggle("is-on", !!el.checked);
@@ -7010,10 +7050,24 @@ finally{ window.__pdfBuilding=false; }
     // + bleibt aktiv: auch bei 3 Tabs Historie-Auswahl / Ersetzen möglich.
     if(addBtn) addBtn.disabled=false;
   }
+  function slotsInteractionBlocked(){
+    return ["pdfEmailModal","historySaveModal","pdfMissingModal"].some(function(id){
+      const m=document.getElementById(id);
+      return !!(m && m.classList.contains("is-open"));
+    });
+  }
   function switchOpenSlot(index){
     ensureOpenSlots();
     const i=Number(index);
     if(!Number.isFinite(i) || i<0 || i>=openSlots.length || i===activeOpenSlot) return;
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
+      return;
+    }
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten, dann Tab wechseln.");
+      return;
+    }
     stashActiveOpenSlot();
     activeOpenSlot=i;
     applyOpenSlot(openSlots[activeOpenSlot]);
@@ -7080,6 +7134,14 @@ finally{ window.__pdfBuilding=false; }
   }
   function openBerichtChooser(){
     ensureOpenSlots();
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
+      return;
+    }
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten.");
+      return;
+    }
     stashActiveOpenSlot();
     const modal=document.getElementById("openBerichtModal");
     const search=document.getElementById("openBerichtSearch");
@@ -7175,6 +7237,14 @@ finally{ window.__pdfBuilding=false; }
     ensureOpenSlots();
     const i=Number(index);
     if(!Number.isFinite(i) || i<0 || i>=openSlots.length) return;
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
+      return;
+    }
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten.");
+      return;
+    }
     if(openSlots.length<=1){
       if(!confirm("Diesen Bericht leeren?")) return;
       if(typeof window.resetOpenForm==="function") window.resetOpenForm({keepSlots:true});
@@ -10341,11 +10411,19 @@ finally{ window.__pdfBuilding=false; }
     window.lastPdfPageCount=0;
     if(typeof window.syncPdfEmailUi==="function") window.syncPdfEmailUi();
   };
-  window.stashGeneratedPdf=async function(blob, filename){
+  window.stashGeneratedPdf=async function(blob, filename, opts){
+    opts=opts||{};
+    if(opts.slotToken!=null && Number(opts.slotToken)!==Number(window.__sbOpenSlotToken||0)){
+      return false;
+    }
+    const curFp=currentFormFingerprint();
+    const fp=opts.fingerprint || curFp;
+    if(opts.fingerprint && curFp && opts.fingerprint!==curFp){
+      return false;
+    }
     const copy=await copyBlob(blob);
     lastPdfBlob=copy;
     const name=filename||"Servicebericht.pdf";
-    const fp=currentFormFingerprint();
     window.lastPdfFormFingerprint=fp;
     if(!(window.lastPdfPageCount>0)){
       window.lastPdfPageCount=await countPdfPages(copy);
@@ -10354,6 +10432,7 @@ finally{ window.__pdfBuilding=false; }
     try{ await idbPut(copy, name, true, fp); }catch(e){}
     try{ await opfsFile(copy, name); }catch(e){}
     if(typeof window.syncPdfEmailUi==="function") window.syncPdfEmailUi();
+    return true;
   };
   window.restoreStashedPdf=async function(){
     const rec=await idbGet();
@@ -10539,6 +10618,7 @@ finally{ window.__pdfBuilding=false; }
     modal.setAttribute("aria-hidden","true");
   }
   let historySaveThenEmail=false;
+  let pdfEmailSnapshot={token:0, email:"", fp:""};
   function historyAlreadySaved(){
     const now=typeof window.currentPdfFingerprint==="function" ? window.currentPdfFingerprint() : "";
     return !!(now && window.sbHistorySavedFingerprint && now===window.sbHistorySavedFingerprint);
@@ -10581,6 +10661,11 @@ finally{ window.__pdfBuilding=false; }
     const hint=$("pdfEmailHint");
     const email=customerPdfEmail();
     const firm=firmPdfEmail();
+    pdfEmailSnapshot={
+      token:window.__sbOpenSlotToken||0,
+      email:email,
+      fp:typeof window.currentPdfFingerprint==="function" ? window.currentPdfFingerprint() : ""
+    };
     if(hint){
       hint.textContent=email
         ? ("An "+email+" + "+firm+" senden?")
@@ -10726,7 +10811,13 @@ finally{ window.__pdfBuilding=false; }
   }
   window.sendPdfByEmail=async function(opts){
     opts=opts||{};
-    const email=customerPdfEmail();
+    if(pdfEmailSnapshot.token && Number(pdfEmailSnapshot.token)!==Number(window.__sbOpenSlotToken||0)){
+      closePdfEmailSheet();
+      setStatus("E-Mail abgebrochen – Tab wurde gewechselt.");
+      alert("Tab wurde gewechselt. Bitte E-Mail erneut vom richtigen Bericht senden.");
+      return false;
+    }
+    const email=pdfEmailSnapshot.email || customerPdfEmail();
     const firm=firmPdfEmail();
     const label=typeof window.pdfEmailLabel==="function"?window.pdfEmailLabel():"Servicebericht";
     const emailName=(typeof window.pdfFileName==="function")
@@ -10736,6 +10827,13 @@ finally{ window.__pdfBuilding=false; }
     const mailtoHref=buildPdfMailtoHref(email, label, body);
     const clipEmails=emailsForClipboard(email);
     closePdfEmailSheet();
+
+    if(pdfEmailSnapshot.fp && typeof window.currentPdfFingerprint==="function"
+      && pdfEmailSnapshot.fp!==window.currentPdfFingerprint()){
+      setStatus("Formular geändert – PDF neu erstellen.");
+      alert("Der Bericht hat sich geändert. Bitte PDF erneut erstellen und E-Mail senden.");
+      return false;
+    }
 
     const matches=typeof window.pdfMatchesCurrentForm==="function" && window.pdfMatchesCurrentForm();
     const keep=opts.keepBlob && lastPdfBlob;
