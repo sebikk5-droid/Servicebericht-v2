@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v6.2">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.3">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#e6edf6">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v6.2</title>
+  <title>Servicebericht v6.3</title>
 <script>
-window.SB_APP_VERSION="6.2";
+window.SB_APP_VERSION="6.3";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -826,7 +826,7 @@ button:active:not(:disabled){transform:scale(.98)}
 #historyActionOk.is-del,#historyActionOkBottom.is-del{background:var(--danger)}
 #historyFileInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);pointer-events:none}
 
-/* Offene Berichte (bis 3 gleichzeitig) */
+/* Offene Berichte (bis 4 gleichzeitig) */
 .open-slots-bar{
   display:flex;align-items:center;gap:8px;margin:10px 0 0;padding-top:10px;
   border-top:1px solid var(--border);
@@ -1665,7 +1665,7 @@ input.km-check,input.to-check,select.to-check{
       <div class="credit" id="appCredit" title="Neueste Version laden">
         <span class="credit-line">
           <span id="appCreditText">Created by S. Pawlina</span>
-          <span id="appCreditVer" class="app-ver">v6.2</span>
+          <span id="appCreditVer" class="app-ver">v6.3</span>
         </span>
         <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -1698,7 +1698,7 @@ input.km-check,input.to-check,select.to-check{
   </div>
   <div id="openSlotsBar" class="open-slots-bar" aria-label="Offene Berichte">
     <div id="openSlotsList" class="open-slots-list" role="tablist"></div>
-    <button type="button" id="openSlotAdd" class="open-slot-add" title="Bericht wählen oder neu öffnen (max. 3)" aria-label="Bericht öffnen wählen">+</button>
+    <button type="button" id="openSlotAdd" class="open-slot-add" title="Bericht wählen oder neu öffnen (max. 4)" aria-label="Bericht öffnen wählen">+</button>
   </div>
 </section>
 <section class="card">
@@ -2210,7 +2210,7 @@ input.km-check,input.to-check,select.to-check{
 <div id="openBerichtModal" aria-hidden="true">
   <div class="token-sheet" role="dialog" aria-labelledby="openBerichtTitle" aria-describedby="openBerichtHint">
     <h3 id="openBerichtTitle">Bericht öffnen</h3>
-    <p class="muted" id="openBerichtHint">Öffnet immer in einem neuen Tab (max. 3).</p>
+    <p class="muted" id="openBerichtHint">Öffnet immer in einem neuen Tab (max. 4).</p>
     <input id="openBerichtSearch" class="open-bericht-search" type="search" placeholder="Suchen…" autocomplete="off">
     <div id="openBerichtList" class="open-bericht-list" role="listbox" aria-label="Historie"></div>
     <div class="email-actions">
@@ -2222,7 +2222,7 @@ input.km-check,input.to-check,select.to-check{
 <div id="openSlotTargetModal" aria-hidden="true">
   <div class="token-sheet" role="dialog" aria-labelledby="openSlotTargetTitle" aria-describedby="openSlotTargetHint">
     <h3 id="openSlotTargetTitle">Welchen Tab ersetzen?</h3>
-    <p class="muted" id="openSlotTargetHint">Maximal 3 Tabs – welchen ersetzen?</p>
+    <p class="muted" id="openSlotTargetHint">Maximal 4 Tabs – welchen ersetzen?</p>
     <div id="openSlotTargetList" class="open-slot-target-list"></div>
     <div class="email-actions">
       <button type="button" class="clear" id="openSlotTargetCancel">Abbrechen</button>
@@ -6845,7 +6845,7 @@ finally{ window.__pdfBuilding=false; }
   }
   window.clearSelectedHistory=clearSelectedHistory;
 
-  const MAX_OPEN_SLOTS=3;
+  const MAX_OPEN_SLOTS=4;
   const OPEN_SLOTS_KEY="servicebericht_open_slots_v1";
   let openSlots=[];
   let activeOpenSlot=0;
@@ -7095,7 +7095,7 @@ finally{ window.__pdfBuilding=false; }
       });
       listEl.appendChild(tab);
     });
-    // + bleibt aktiv: auch bei 3 Tabs Historie-Auswahl / Ersetzen möglich.
+    // + bleibt aktiv: auch bei vollen Tabs Historie-Auswahl / Ersetzen möglich.
     if(addBtn) addBtn.disabled=false;
   }
   function slotsInteractionBlocked(){
@@ -7127,7 +7127,7 @@ finally{ window.__pdfBuilding=false; }
   function addOpenSlot(){
     ensureOpenSlots();
     if(openSlots.length>=MAX_OPEN_SLOTS){
-      alert("Maximal 3 Berichte gleichzeitig.");
+      alert("Maximal "+MAX_OPEN_SLOTS+" Berichte gleichzeitig.");
       return false;
     }
     stashActiveOpenSlot();
@@ -7204,13 +7204,13 @@ finally{ window.__pdfBuilding=false; }
     if(emptyBtn){
       emptyBtn.disabled=openSlots.length>=MAX_OPEN_SLOTS;
       emptyBtn.title=openSlots.length>=MAX_OPEN_SLOTS
-        ? "Maximal 3 – zuerst einen Tab schließen"
+        ? ("Maximal "+MAX_OPEN_SLOTS+" – zuerst einen Tab schließen")
         : "Leeren Bericht in neuem Tab öffnen";
     }
     if(hint){
       hint.textContent=openSlots.length>=MAX_OPEN_SLOTS
-        ? "3 Tabs voll – nach der Wahl einen Tab freigeben/ersetzen. Schon offene Berichte können erneut als Kopie geöffnet werden."
-        : "Öffnet immer in einem neuen Tab (max. 3). Schon offene Berichte: erneut = Kopie (z.B. anderer Techniker).";
+        ? (MAX_OPEN_SLOTS+" Tabs voll – nach der Wahl einen Tab freigeben/ersetzen. Schon offene Berichte können erneut als Kopie geöffnet werden.")
+        : ("Öffnet immer in einem neuen Tab (max. "+MAX_OPEN_SLOTS+"). Schon offene Berichte: erneut = Kopie (z.B. anderer Techniker).");
     }
     renderOpenBerichtList("");
     modal.classList.add("is-open");
@@ -7237,14 +7237,14 @@ finally{ window.__pdfBuilding=false; }
     const hint=document.getElementById("openSlotTargetHint");
     const title=document.getElementById("openSlotTargetTitle");
     if(!modal || !listEl){
-      const ok=confirm("Schon 3 Berichte offen. Aktuellen Bericht ersetzen?");
+      const ok=confirm("Schon "+MAX_OPEN_SLOTS+" Berichte offen. Aktuellen Bericht ersetzen?");
       return Promise.resolve(ok ? activeOpenSlot : null);
     }
     if(title) title.textContent="Welchen Tab ersetzen?";
     if(hint){
       hint.textContent=berichtLabel
-        ? ("Max. 3 Tabs – „"+berichtLabel+"“ braucht einen freien Platz.")
-        : "Maximal 3 Tabs – welchen ersetzen?";
+        ? ("Max. "+MAX_OPEN_SLOTS+" Tabs – „"+berichtLabel+"“ braucht einen freien Platz.")
+        : ("Maximal "+MAX_OPEN_SLOTS+" Tabs – welchen ersetzen?");
     }
     listEl.innerHTML="";
     return new Promise(function(resolve){
@@ -8042,7 +8042,7 @@ finally{ window.__pdfBuilding=false; }
       if(typeof window.paintDayJumps==="function") window.paintDayJumps();
     });
 
-    // Offene Berichte (max. 3): State laden, UI binden, dann Draft wiederherstellen.
+    // Offene Berichte (max. MAX_OPEN_SLOTS): State laden, UI binden, dann Draft wiederherstellen.
     if(!readOpenSlotsState()){
       const legacy=readLiveDraft();
       openSlots=[emptyOpenSlot()];
@@ -8066,7 +8066,7 @@ finally{ window.__pdfBuilding=false; }
       e.preventDefault();
       closeOpenBerichtModal();
       if(openSlots.length>=MAX_OPEN_SLOTS){
-        alert("Maximal 3 Berichte gleichzeitig. Zuerst einen Tab schließen.");
+        alert("Maximal "+MAX_OPEN_SLOTS+" Berichte gleichzeitig. Zuerst einen Tab schließen.");
         return;
       }
       addOpenSlot();
@@ -8322,7 +8322,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"6.2";
+  const APP_VERSION=window.SB_APP_VERSION||"6.3";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){

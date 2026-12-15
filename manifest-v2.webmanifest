@@ -1,7 +1,7 @@
 {
-  "name": "Servicebericht v6.2",
-  "short_name": "Servicebericht v6.2",
-  "start_url": "./v2.html?v=6.2",
+  "name": "Servicebericht v6.3",
+  "short_name": "Servicebericht v6.3",
+  "start_url": "./v2.html?v=6.3",
   "scope": "./",
   "display": "standalone",
   "background_color": "#dce4ef",

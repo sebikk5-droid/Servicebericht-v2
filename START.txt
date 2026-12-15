@@ -1,5 +1,6 @@
-Servicebericht – aktualnie v6.2 (main).
-Fix: do 3 Berichtów jednocześnie (+ = nowy tab; Historie = podmiana; izolacja e-mail/historie przy zapisie).
+Servicebericht – aktualnie v6.3 (main).
+Fix: do 4 Berichtów jednocześnie (+ = nowy tab / kopia; Historie = podmiana; izolacja e-mail/czasów).
+Fix: ten sam Bericht ponownie z + (np. inny Techniker) jako kopia.
 Fix: Historie bez godziny – poprawki Berichtu nadpisują ten sam wpis/plik.
 UI: całkowicie nowy, nowoczesny wygląd (jasny motyw + przełącznik Dark Mode, nowe karty sekcji z ikonami, odświeżony nagłówek, tabela części, boxy dni, pasek podsumowań KPI, boczna nawigacja i modale).
 Fix: Netto/Gesamtzeit wyglądają jak wynik, nie jak pole do wpisywania.
