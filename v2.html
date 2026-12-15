@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Servicebericht v6.1">
+<meta name="apple-mobile-web-app-title" content="Servicebericht v6.2">
 <meta name="apple-touch-fullscreen" content="yes">
 <meta name="theme-color" content="#e6edf6">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14,9 +14,9 @@
 <link rel="manifest" href="manifest-v2.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <title>Servicebericht v6.1</title>
+  <title>Servicebericht v6.2</title>
 <script>
-window.SB_APP_VERSION="6.1";
+window.SB_APP_VERSION="6.2";
 /** Firmen-E-Mail – immer in CC / Empfänger-Liste bei PDF-Mail. */
 window.SB_FIRM_EMAIL="Service@Maschinenservice-LG.de";
 /** Start-Hinweis „Neue Optionen“ aus – auf Wunsch wieder befüllen. */
@@ -826,6 +826,39 @@ button:active:not(:disabled){transform:scale(.98)}
 #historyActionOk.is-del,#historyActionOkBottom.is-del{background:var(--danger)}
 #historyFileInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0,0,0,0);pointer-events:none}
 
+/* Offene Berichte (bis 3 gleichzeitig) */
+.open-slots-bar{
+  display:flex;align-items:center;gap:8px;margin:10px 0 0;padding-top:10px;
+  border-top:1px solid var(--border);
+}
+.open-slots-list{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+.open-slot-tab{
+  display:inline-flex;align-items:center;gap:4px;max-width:min(100%,220px);
+  height:34px;padding:0 6px 0 11px;border:1px solid var(--border-strong);border-radius:999px;
+  background:var(--surface-2);color:var(--text-2);font:inherit;font-size:12px;font-weight:700;
+  cursor:pointer;line-height:1;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;box-sizing:border-box;
+}
+.open-slot-tab:hover{background:var(--surface-3);color:var(--text)}
+.open-slot-tab.is-on{
+  background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-text);
+}
+.open-slot-tab-label{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;
+}
+.open-slot-tab-close{
+  flex:0 0 auto;width:22px;height:22px;margin:0;padding:0;border:0;border-radius:50%;
+  background:transparent;color:inherit;font-size:16px;font-weight:800;line-height:1;cursor:pointer;
+}
+.open-slot-tab-close:hover{background:var(--danger-soft);color:var(--danger-text)}
+.open-slot-add{
+  flex:0 0 auto;width:34px;height:34px;margin:0;padding:0;border:1px dashed var(--border-strong);
+  border-radius:999px;background:var(--surface);color:var(--accent-text);font-size:20px;font-weight:800;
+  line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.open-slot-add:hover{background:var(--accent-soft);border-color:var(--accent-border)}
+.open-slot-add:disabled{opacity:.4;cursor:default}
+
 /* Combo Boxes */
 .combo-box{position:relative}
 .combo-field{position:relative}
@@ -1358,7 +1391,7 @@ input.km-check,input.to-check,select.to-check{
 .page-jumps button.is-missing:active{background:var(--danger-hover)}
 
 /* Modals & Sheets */
-#pdfEmailModal,#historySaveModal,#pdfMissingModal,#whatsNewModal,#tokenModal,#routeModal,#companyEditModal,#machineSaveModal{
+#pdfEmailModal,#historySaveModal,#pdfMissingModal,#whatsNewModal,#tokenModal,#routeModal,#companyEditModal,#machineSaveModal,#openBerichtModal,#openSlotTargetModal{
   display:none;position:fixed;inset:0;background:var(--backdrop);
   -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   align-items:flex-end;justify-content:center;
@@ -1369,9 +1402,40 @@ input.km-check,input.to-check,select.to-check{
 #routeModal,#companyEditModal{z-index:98}
 #machineSaveModal{z-index:99}
 #pdfMissingModal,#whatsNewModal{z-index:100}
+#openBerichtModal{z-index:101}
+#openSlotTargetModal{z-index:102}
 #tokenModal{z-index:120}
 #pdfEmailModal.is-open,#historySaveModal.is-open,#pdfMissingModal.is-open,#whatsNewModal.is-open,
-#tokenModal.is-open,#routeModal.is-open,#companyEditModal.is-open,#machineSaveModal.is-open{display:flex}
+#tokenModal.is-open,#routeModal.is-open,#companyEditModal.is-open,#machineSaveModal.is-open,
+#openBerichtModal.is-open,#openSlotTargetModal.is-open{display:flex}
+#openBerichtModal .token-sheet,#openSlotTargetModal .token-sheet{
+  touch-action:pan-y;-webkit-overflow-scrolling:touch;
+}
+.open-bericht-search{
+  width:100%;margin:8px 0 10px;min-height:44px;padding:10px 12px;
+  border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-2);
+  color:var(--text);font:inherit;font-size:15px;
+  touch-action:manipulation;-webkit-appearance:none;appearance:none;
+}
+.open-bericht-list{
+  display:flex;flex-direction:column;gap:6px;max-height:min(42vh,320px);
+  overflow:auto;-webkit-overflow-scrolling:touch;margin:0 0 4px;
+  touch-action:pan-y;overscroll-behavior:contain;
+}
+.open-bericht-pick,.open-slot-target-pick{
+  display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;
+  border:1px solid var(--border-strong);border-radius:12px;
+  background:var(--surface-2);color:var(--text);font:inherit;font-size:14px;font-weight:650;
+  cursor:pointer;line-height:1.25;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.open-slot-add,.open-slot-tab,.open-slot-tab-close{
+  touch-action:manipulation;
+}
+.open-bericht-pick:hover,.open-slot-target-pick:hover{background:var(--surface-3)}
+.open-bericht-pick.is-open{border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent-text)}
+.open-bericht-empty{padding:14px 4px;color:var(--text-2);font-size:13.5px;text-align:center}
+.open-slot-target-list{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}
 
 .token-sheet{
   position:relative;width:100%;max-width:540px;
@@ -1601,7 +1665,7 @@ input.km-check,input.to-check,select.to-check{
       <div class="credit" id="appCredit" title="Neueste Version laden">
         <span class="credit-line">
           <span id="appCreditText">Created by S. Pawlina</span>
-          <span id="appCreditVer" class="app-ver">v6.1</span>
+          <span id="appCreditVer" class="app-ver">v6.2</span>
         </span>
         <button type="button" id="appReloadBtn" class="btn-app-reload" aria-label="Neueste Version laden" title="Neueste Version laden">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M20 12a8 8 0 1 1-2.3-5.6"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 4v5h-5"/></svg>
@@ -1631,6 +1695,10 @@ input.km-check,input.to-check,select.to-check{
       <button type="button" id="historyDelete" class="history-file-btn">Löschen</button>
       <span id="historyActionOk" class="history-action-ok" aria-hidden="true"></span>
     </div>
+  </div>
+  <div id="openSlotsBar" class="open-slots-bar" aria-label="Offene Berichte">
+    <div id="openSlotsList" class="open-slots-list" role="tablist"></div>
+    <button type="button" id="openSlotAdd" class="open-slot-add" title="Bericht wählen oder neu öffnen (max. 3)" aria-label="Bericht öffnen wählen">+</button>
   </div>
 </section>
 <section class="card">
@@ -2136,6 +2204,28 @@ input.km-check,input.to-check,select.to-check{
     <ul class="whats-new-list" id="whatsNewList"></ul>
     <div class="email-actions">
       <button type="button" class="go" id="whatsNewOk">OK</button>
+    </div>
+  </div>
+</div>
+<div id="openBerichtModal" aria-hidden="true">
+  <div class="token-sheet" role="dialog" aria-labelledby="openBerichtTitle" aria-describedby="openBerichtHint">
+    <h3 id="openBerichtTitle">Bericht öffnen</h3>
+    <p class="muted" id="openBerichtHint">Öffnet immer in einem neuen Tab (max. 3).</p>
+    <input id="openBerichtSearch" class="open-bericht-search" type="search" placeholder="Suchen…" autocomplete="off">
+    <div id="openBerichtList" class="open-bericht-list" role="listbox" aria-label="Historie"></div>
+    <div class="email-actions">
+      <button type="button" class="clear" id="openBerichtCancel">Abbrechen</button>
+      <button type="button" class="go" id="openBerichtEmpty">Leerer Bericht</button>
+    </div>
+  </div>
+</div>
+<div id="openSlotTargetModal" aria-hidden="true">
+  <div class="token-sheet" role="dialog" aria-labelledby="openSlotTargetTitle" aria-describedby="openSlotTargetHint">
+    <h3 id="openSlotTargetTitle">Welchen Tab ersetzen?</h3>
+    <p class="muted" id="openSlotTargetHint">Maximal 3 Tabs – welchen ersetzen?</p>
+    <div id="openSlotTargetList" class="open-slot-target-list"></div>
+    <div class="email-actions">
+      <button type="button" class="clear" id="openSlotTargetCancel">Abbrechen</button>
     </div>
   </div>
 </div>
@@ -3163,8 +3253,9 @@ document.querySelector('[data-daybox="1"]')?.setAttribute("data-day-active","1")
 markReturnPauseToCheck(document.querySelector('[data-daybox="1"]'));
 markArrivalWorkEndToCheck(document.querySelector('[data-daybox="1"]'));
 syncDayDatesFromMainDate();
-function resetOpenForm(){
-  ["tokenModal","machineSaveModal","routeModal","companyEditModal","sigModal","pdfMissingModal","whatsNewModal","pdfEmailModal","historySaveModal","pdfPreviewModal"].forEach(id=>{
+function resetOpenForm(opts){
+  opts=opts||{};
+  ["tokenModal","machineSaveModal","routeModal","companyEditModal","sigModal","pdfMissingModal","whatsNewModal","pdfEmailModal","historySaveModal","pdfPreviewModal","openBerichtModal","openSlotTargetModal"].forEach(id=>{
     const m=$(id);
     if(!m) return;
     m.classList.remove("is-open");
@@ -3233,16 +3324,20 @@ function resetOpenForm(){
   if(typeof recalcTimes==="function") recalcTimes();
   if(typeof syncCompanySaveButton==="function") syncCompanySaveButton();
   if(typeof syncAddressMapsBtn==="function") syncAddressMapsBtn();
-  if(typeof window.finishFormReset==="function") window.finishFormReset();
+  if(typeof window.finishFormReset==="function") window.finishFormReset(opts);
   if(typeof window.syncPartsTableFromTextarea==="function") window.syncPartsTableFromTextarea();
-  const s=$("status");
-  if(s) s.textContent="Formular zurückgesetzt. Historie bleibt.";
-  const scroller=document.querySelector("main");
-  if(scroller) scroller.scrollTop=0;
+  if(!opts.quiet){
+    const s=$("status");
+    if(s) s.textContent="Formular zurückgesetzt. Historie bleibt.";
+  }
+  if(!opts.keepScroll){
+    const scroller=document.querySelector("main");
+    if(scroller) scroller.scrollTop=0;
+  }
 }
 window.resetOpenForm=resetOpenForm;
 $("resetForm")?.addEventListener("click",()=>{
-  if(!confirm("Formular wirklich zurücksetzen?\nHistorie bleibt erhalten.")) return;
+  if(!confirm("Formular wirklich zurücksetzen?\nHistorie bleibt erhalten.\nAndere offene Berichte bleiben.")) return;
   resetOpenForm();
 });
 ["street","city","customerSearch"].forEach(function(id){
@@ -3800,8 +3895,16 @@ function bindCompanySelect(){
     if(typeof syncCompanySaveButton==="function") syncCompanySaveButton();
     if(typeof window.refreshCustomerEmails==="function"){
       window.refreshCustomerEmails("replace");
-      if(typeof window.pullCustomerEmails==="function")
-        window.pullCustomerEmails().then(()=>window.refreshCustomerEmails()).catch(()=>{});
+      if(typeof window.pullCustomerEmails==="function"){
+        // Nach Tab-Wechsel nicht die E-Mail des anderen Berichts überschreiben.
+        const slotToken=window.__sbOpenSlotToken||0;
+        const firmaAtChange=String($("customerSearch")?.value||"");
+        window.pullCustomerEmails().then(function(){
+          if((window.__sbOpenSlotToken||0)!==slotToken) return;
+          if(String($("customerSearch")?.value||"")!==firmaAtChange) return;
+          window.refreshCustomerEmails();
+        }).catch(function(){});
+      }
     }
     syncAddressMapsBtn();
   };
@@ -5942,6 +6045,8 @@ if(window.__pdfBuilding){
   // Stale/mismatched build — fall through and rebuild.
 }
 window.__pdfBuilding=true;
+const pdfBuildSlotToken=window.__sbOpenSlotToken||0;
+const pdfBuildFingerprint=typeof window.currentPdfFingerprint==="function" ? window.currentPdfFingerprint() : "";
 $("status").textContent="PDF wird erstellt…";
 try{
   if(!window.PDFLib){
@@ -6204,6 +6309,16 @@ await embedSignatures(pdf, sigBoxes);
 scrubPdfForAdobePrint(pdf);
 forceWinAnsiHelvetica(pdf);
 let out=await pdf.save({useObjectStreams:false, updateFieldAppearances:false});
+// Tab gewechselt während Build → PDF verwerfen (sonst falsches PDF + Fingerprint).
+if((window.__sbOpenSlotToken||0)!==pdfBuildSlotToken){
+  lastPdfBlob=null;
+  lastPdfBemBlob=null;
+  window.lastPdfBemBlob=null;
+  window.lastPdfFormFingerprint="";
+  window.lastPdfPageCount=0;
+  $("status").textContent="PDF verworfen – Tab wurde während der Erstellung gewechselt.";
+  return;
+}
 lastPdfBlob=new Blob([out],{type:"application/pdf"});
 lastPdfBemBlob=null;
 window.lastPdfBemBlob=null;
@@ -6247,9 +6362,21 @@ if(twoPdfs){
   lastPdfBemBlob=null;
   window.lastPdfBemBlob=null;
 }
+if((window.__sbOpenSlotToken||0)!==pdfBuildSlotToken){
+  lastPdfBlob=null;
+  lastPdfBemBlob=null;
+  window.lastPdfBemBlob=null;
+  window.lastPdfFormFingerprint="";
+  window.lastPdfPageCount=0;
+  $("status").textContent="PDF verworfen – Tab wurde während der Erstellung gewechselt.";
+  return;
+}
 window.lastPdfPageCount=twoPdfs ? 2 : 1;
 if(typeof window.stashGeneratedPdf==="function"){
-  await window.stashGeneratedPdf(lastPdfBlob, typeof pdfFileName==="function"?pdfFileName():"Servicebericht.pdf");
+  await window.stashGeneratedPdf(lastPdfBlob, typeof pdfFileName==="function"?pdfFileName():"Servicebericht.pdf", {
+    slotToken:pdfBuildSlotToken,
+    fingerprint:pdfBuildFingerprint
+  });
 }
 if(twoPdfs && bemerkungLeftover.length && !String($("remarksPage2")?.value||"").trim()){
   $("status").textContent="Fertig – 1 PDF mit 2 Seiten (Rest von Seite 1 auf Blatt 2).";
@@ -6430,15 +6557,55 @@ finally{ window.__pdfBuilding=false; }
     }
     return null;
   }
-  function applyForm(data){
+  function applyForm(data, opts){
     if(!data || typeof data!=="object") return;
+    opts=opts||{};
+    // replace: zuerst DOM leeren, damit Werte vom anderen Tab nicht „kleben“ bleiben
+    // (z.B. E-Mail, Straße, Maschine).
+    if(opts.replace){
+      if(typeof window.clearSignatures==="function") window.clearSignatures();
+      if(typeof window.clearMachineFields==="function") window.clearMachineFields();
+      const keep={historyFileInput:1, historySearch:1};
+      document.querySelectorAll("input, textarea, select").forEach(el=>{
+        if(keep[el.id]) return;
+        if(el.closest && el.closest("#times")) return;
+        if(el.id==="company"){ el.value=""; return; }
+        if(el.type==="checkbox" || el.type==="radio"){
+          el.checked=false;
+          const label=el.closest(".choice-opt");
+          if(label) label.classList.remove("is-on");
+          return;
+        }
+        if(el.type==="file" || el.type==="hidden") return;
+        el.value="";
+        if(el.dataset){
+          delete el.dataset.kmManual;
+          delete el.dataset.pauseManual;
+          delete el.dataset.manual;
+          delete el.dataset.unlocked;
+          delete el.dataset.savedEmail;
+          delete el.dataset.emailMode;
+        }
+      });
+      window.selectedCustomerEmail="";
+    }
     const target=Math.max(1,Math.min(6,Number(data.__visibleDays)||1));
     const times=document.getElementById("times");
     const addBtn=document.getElementById("addDay");
-    times.querySelectorAll("[data-daybox]").forEach(box=>{
-      if(box.getAttribute("data-daybox")!=="1") box.remove();
-    });
-    visibleDays=1;
+    // Tage komplett neu aufbauen – sonst bleiben Uhrzeiten/KM vom anderen Tab stehen.
+    if(opts.replace && times && addBtn){
+      times.querySelectorAll("[data-daybox]").forEach(box=>box.remove());
+      addBtn.insertAdjacentHTML("beforebegin", dayTemplate(1));
+      initQuarterTimeSelects(times);
+      const fresh=times.querySelector('[data-daybox="1"]');
+      if(fresh) fresh.setAttribute("data-day-active","1");
+      visibleDays=1;
+    }else{
+      times.querySelectorAll("[data-daybox]").forEach(box=>{
+        if(box.getAttribute("data-daybox")!=="1") box.remove();
+      });
+      visibleDays=1;
+    }
     while(visibleDays<target){
       const d=visibleDays+1;
       addBtn.insertAdjacentHTML("beforebegin",dayTemplate(d));
@@ -6522,15 +6689,31 @@ finally{ window.__pdfBuilding=false; }
           if(String(pause.value||"").trim()==="" && hasTimes) pause.value="45";
           if(String(pause.value||"").trim()!=="") pause.classList.add("pause-rueck-check");
         }
+        // Gespeicherte KM gegen Listen-Sync schützen, wenn Flag fehlt.
+        box.querySelectorAll('input[data-k^="Kilometer"]').forEach(function(kmEl){
+          if(String(kmEl.value||"").trim()!=="" && kmEl.dataset.kmManual!=="1")
+            kmEl.dataset.kmManual="1";
+        });
       }
       if(typeof markArrivalWorkEndToCheck==="function") markArrivalWorkEndToCheck(box, true);
     });
-    if(typeof recalcTimes==="function") recalcTimes();
+    // Nach Restore keine KM aus Kundenliste nachziehen (skipKmSync).
+    if(typeof recalcTimes==="function") recalcTimes(opts.replace ? {skipKmSync:true} : undefined);
     document.querySelectorAll("#choices input[type=checkbox]").forEach(el=>{
       const label=el.closest(".choice-opt");
       if(label) label.classList.toggle("is-on", !!el.checked);
     });
     if(typeof syncIoToMaschine==="function") syncIoToMaschine();
+    // syncIoToMaschine kann gespeicherte Auswahl überschreiben – bei Tab-Restore zurücksetzen.
+    if(opts.replace && data){
+      Object.keys(data).forEach(function(k){
+        if(!(k==="maschine_ok" || /^(betriebs|einsatz|art)_/.test(k))) return;
+        const el=findField(k);
+        if(!el || (el.type!=="checkbox" && el.type!=="radio")) return;
+        el.checked=!!data[k];
+        if(typeof syncChoiceVisual==="function") syncChoiceVisual(el);
+      });
+    }
     if(typeof window.importSignatureData==="function") window.importSignatureData(data);
     if(typeof window.syncCompanySaveButton==="function") window.syncCompanySaveButton();
     if(typeof window.syncLoadedMachineFromForm==="function") window.syncLoadedMachineFromForm();
@@ -6546,7 +6729,21 @@ finally{ window.__pdfBuilding=false; }
     if(typeof window.syncDayJumps==="function") window.syncDayJumps();
     else if(typeof window.paintDayJumps==="function") window.paintDayJumps();
     if(typeof window.syncPartsTableFromTextarea==="function") window.syncPartsTableFromTextarea();
+    if(opts.replace && typeof window.syncDeviceFieldPersistence==="function")
+      window.syncDeviceFieldPersistence();
   }
+  window.syncDeviceFieldPersistence=function(){
+    try{
+      document.querySelectorAll("#pdfFields input,#pdfFields textarea").forEach(function(el){
+        if(!el.id) return;
+        try{ localStorage.setItem("pdf_"+el.id, el.value||""); }catch(e){}
+      });
+      document.querySelectorAll("#choices input").forEach(function(el){
+        const k="choice_"+(el.id||(el.name+"_"+el.value));
+        try{ localStorage.setItem(k, el.checked?"1":"0"); }catch(e){}
+      });
+    }catch(e){}
+  };
   function historyItemData(item){
     if(!item || typeof item!=="object") return null;
     if(item.data && typeof item.data==="object") return item.data;
@@ -6647,26 +6844,557 @@ finally{ window.__pdfBuilding=false; }
     setSelectedHistory(null, null);
   }
   window.clearSelectedHistory=clearSelectedHistory;
+
+  const MAX_OPEN_SLOTS=3;
+  const OPEN_SLOTS_KEY="servicebericht_open_slots_v1";
+  let openSlots=[];
+  let activeOpenSlot=0;
+  let openSlotsReady=false;
+  function newOpenSlotId(){
+    return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  }
+  function emptyOpenSlot(){
+    return {id:newOpenSlotId(), label:"Neu", data:null, historyIndex:null, fingerprint:""};
+  }
+  function slotLooksFilled(slot){
+    const d=slot && slot.data;
+    if(!d || typeof d!=="object") return false;
+    if(String(d.customerSearch||"").trim()) return true;
+    if(String(d.remarks||"").trim() || String(d.remarksPage2||"").trim()) return true;
+    if(String(d.machineNo||"").trim() || String(d.parts||"").trim()) return true;
+    if(d.__sigTech || d.__sigKunde) return true;
+    return Object.keys(d).some(function(k){
+      if(!/^(RZstart|RZende|AZstart|AZende)/.test(k)) return false;
+      const v=String(d[k]||"").trim();
+      return v && v!=="--:--";
+    });
+  }
+  function labelFromSlotData(data, historyIndex){
+    if(historyIndex!=null && historyIndex!==""){
+      const list=loadHistory();
+      const item=list[Number(historyIndex)];
+      if(item) return historyLabel(item);
+    }
+    if(data && typeof data==="object"){
+      const lab=historyLabel({data:data, savedAt:new Date().toISOString()});
+      if(lab && lab!=="Servicebericht") return lab;
+      const name=String(data.customerSearch||"").trim();
+      if(name) return name;
+    }
+    return "Neu";
+  }
+  function ensureOpenSlots(){
+    if(openSlots.length) return;
+    openSlots=[emptyOpenSlot()];
+    activeOpenSlot=0;
+  }
+  function slotsPayloadForStorage(stripSigs){
+    const slots=openSlots.map(function(s){
+      let data=s && s.data && typeof s.data==="object" ? s.data : null;
+      if(stripSigs && data){
+        data=Object.assign({}, data);
+        delete data.__sigTech;
+        delete data.__sigKunde;
+      }
+      return {
+        id:s && s.id ? s.id : newOpenSlotId(),
+        label:String((s && s.label)||"Neu"),
+        data:data,
+        historyIndex:s && s.historyIndex!=null && s.historyIndex!=="" ? Number(s.historyIndex) : null,
+        fingerprint:String((s && s.fingerprint)||"")
+      };
+    });
+    return JSON.stringify({savedAt:Date.now(), active:activeOpenSlot, slots:slots});
+  }
+  function persistOpenSlotsState(){
+    ensureOpenSlots();
+    try{
+      let payload=slotsPayloadForStorage(false);
+      try{
+        localStorage.setItem(OPEN_SLOTS_KEY, payload);
+        sessionStorage.setItem(OPEN_SLOTS_KEY, payload);
+      }catch(e){
+        // iPad/Safari: Quota – Unterschriften aus Storage weglassen (im RAM bleiben sie).
+        payload=slotsPayloadForStorage(true);
+        try{
+          localStorage.setItem(OPEN_SLOTS_KEY, payload);
+          sessionStorage.setItem(OPEN_SLOTS_KEY, payload);
+        }catch(e2){
+          try{ sessionStorage.setItem(OPEN_SLOTS_KEY, payload); }catch(e3){}
+        }
+      }
+      // Live-Draft = aktiver Slot (Rückwärtskompatibilität)
+      const cur=openSlots[activeOpenSlot];
+      if(cur && cur.data){
+        let liveData=cur.data;
+        let live=JSON.stringify({savedAt:Date.now(), data:liveData});
+        try{
+          localStorage.setItem(LIVE_KEY, live);
+          sessionStorage.setItem(LIVE_KEY, live);
+        }catch(e){
+          liveData=Object.assign({}, cur.data);
+          delete liveData.__sigTech;
+          delete liveData.__sigKunde;
+          live=JSON.stringify({savedAt:Date.now(), data:liveData});
+          try{
+            localStorage.setItem(LIVE_KEY, live);
+            sessionStorage.setItem(LIVE_KEY, live);
+          }catch(e2){}
+        }
+      }
+    }catch(e){}
+  }
+  function dedupeOpenSlotsByHistory(){
+    if(!openSlots.length) return;
+    const seen={};
+    const next=[];
+    let activeId=openSlots[activeOpenSlot] && openSlots[activeOpenSlot].id;
+    openSlots.forEach(function(s){
+      if(!s) return;
+      if(s.historyIndex!=null && s.historyIndex!==""){
+        const k=String(Number(s.historyIndex));
+        if(seen[k]){
+          // Doppelter Historie-Tab (z.B. nach Reload) – behalte den ersten.
+          if(s.id===activeId) activeId=seen[k].id;
+          return;
+        }
+        seen[k]=s;
+      }
+      next.push(s);
+    });
+    if(next.length===openSlots.length) return;
+    openSlots=next.length ? next : [emptyOpenSlot()];
+    const idx=openSlots.findIndex(function(s){ return s && s.id===activeId; });
+    activeOpenSlot=idx>=0 ? idx : 0;
+  }
+  function readOpenSlotsState(){
+    try{
+      const raw=sessionStorage.getItem(OPEN_SLOTS_KEY)||localStorage.getItem(OPEN_SLOTS_KEY);
+      if(raw){
+        const o=JSON.parse(raw);
+        if(o && Array.isArray(o.slots) && o.slots.length){
+          openSlots=o.slots.slice(0, MAX_OPEN_SLOTS).map(function(s){
+            return {
+              id:s && s.id ? s.id : newOpenSlotId(),
+              label:String((s && s.label)||"Neu"),
+              data:s && s.data && typeof s.data==="object" ? s.data : null,
+              historyIndex:s && s.historyIndex!=null && s.historyIndex!=="" ? Number(s.historyIndex) : null,
+              fingerprint:String((s && s.fingerprint)||"")
+            };
+          });
+          activeOpenSlot=Math.max(0, Math.min(openSlots.length-1, Number(o.active)||0));
+          dedupeOpenSlotsByHistory();
+          return true;
+        }
+      }
+    }catch(e){}
+    return false;
+  }
+  function stashActiveOpenSlot(){
+    ensureOpenSlots();
+    const data=typeof collectForm==="function" ? collectForm() : null;
+    const hist=selectedHistory;
+    openSlots[activeOpenSlot]={
+      id:openSlots[activeOpenSlot].id || newOpenSlotId(),
+      label:labelFromSlotData(data, hist),
+      data:data,
+      historyIndex:hist,
+      fingerprint:window.sbHistorySavedFingerprint||""
+    };
+    persistOpenSlotsState();
+  }
+  function syncSlotContactGlobals(data){
+    // selectedCustomerEmail sonst aus anderem Tab „kleben“ bleiben.
+    const mail=data && typeof data==="object" ? String(data.customerEmail||"").trim() : "";
+    const emailEl=document.getElementById("customerEmail");
+    if(emailEl && String(emailEl.value||"").trim()!==mail) emailEl.value=mail;
+    window.selectedCustomerEmail=mail;
+    const emailBox=document.getElementById("customerEmailBox");
+    if(emailBox) emailBox.classList.toggle("has-value", !!mail);
+    if(typeof window.syncEmailCopyRow==="function") window.syncEmailCopyRow();
+  }
+  function remapOpenSlotHistoryIndexes(mutate){
+    if(typeof mutate!=="function" || !openSlots.length) return;
+    openSlots.forEach(function(slot){
+      if(!slot || slot.historyIndex==null || slot.historyIndex==="") return;
+      const next=mutate(Number(slot.historyIndex));
+      slot.historyIndex=(next==null || Number.isNaN(Number(next))) ? null : Number(next);
+    });
+  }
+  function onHistoryUnshifted(){
+    // Neuer Eintrag bei Index 0 → alle gespeicherten Indizes +1.
+    remapOpenSlotHistoryIndexes(function(i){ return i+1; });
+  }
+  function onHistoryDeletedAt(idx){
+    const del=Number(idx);
+    if(!Number.isFinite(del)) return;
+    remapOpenSlotHistoryIndexes(function(i){
+      if(i===del) return null;
+      if(i>del) return i-1;
+      return i;
+    });
+  }
+  function applyOpenSlot(slot){
+    // Abbruch verzögerter Draft-Writes vom vorherigen Tab.
+    if(typeof window.sbCancelLiveDraftTimer==="function") window.sbCancelLiveDraftTimer();
+    window.__sbOpenSlotToken=(window.__sbOpenSlotToken||0)+1;
+    const data=slot && slot.data;
+    if(data) applyForm(data, {replace:true});
+    else if(typeof window.resetOpenForm==="function") window.resetOpenForm({quiet:true, keepScroll:true, keepSlots:true});
+    syncSlotContactGlobals(data);
+    if(slot && slot.historyIndex!=null && !Number.isNaN(Number(slot.historyIndex))){
+      const list=loadHistory();
+      const item=list[Number(slot.historyIndex)];
+      if(item) setSelectedHistory(Number(slot.historyIndex), item);
+      else setSelectedHistory(null, null);
+    }else setSelectedHistory(null, null);
+    window.sbHistorySavedFingerprint=slot && slot.fingerprint ? slot.fingerprint : "";
+    if(typeof window.invalidateStashedPdf==="function") window.invalidateStashedPdf();
+  }
+  function renderOpenSlotsBar(){
+    const listEl=document.getElementById("openSlotsList");
+    const addBtn=document.getElementById("openSlotAdd");
+    if(!listEl) return;
+    ensureOpenSlots();
+    listEl.innerHTML="";
+    openSlots.forEach(function(slot, i){
+      // div+role statt nested <button> (Safari/iPad bricht sonst Klicks)
+      const tab=document.createElement("div");
+      tab.className="open-slot-tab"+(i===activeOpenSlot ? " is-on" : "");
+      tab.setAttribute("role","tab");
+      tab.setAttribute("tabindex","0");
+      tab.setAttribute("aria-selected", i===activeOpenSlot ? "true" : "false");
+      tab.title=slot.label||("Bericht "+(i+1));
+      const lab=document.createElement("span");
+      lab.className="open-slot-tab-label";
+      lab.textContent=slot.label||("Bericht "+(i+1));
+      tab.appendChild(lab);
+      if(openSlots.length>1){
+        const close=document.createElement("button");
+        close.type="button";
+        close.className="open-slot-tab-close";
+        close.setAttribute("aria-label","Bericht schließen");
+        close.title="Schließen";
+        close.textContent="×";
+        close.addEventListener("click", function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          closeOpenSlot(i);
+        });
+        tab.appendChild(close);
+      }
+      tab.addEventListener("click", function(e){
+        if(e.target && e.target.closest && e.target.closest(".open-slot-tab-close")) return;
+        switchOpenSlot(i);
+      });
+      tab.addEventListener("keydown", function(e){
+        if(e.key==="Enter" || e.key===" "){
+          e.preventDefault();
+          switchOpenSlot(i);
+        }
+      });
+      listEl.appendChild(tab);
+    });
+    // + bleibt aktiv: auch bei 3 Tabs Historie-Auswahl / Ersetzen möglich.
+    if(addBtn) addBtn.disabled=false;
+  }
+  function slotsInteractionBlocked(){
+    return ["pdfEmailModal","historySaveModal","pdfMissingModal"].some(function(id){
+      const m=document.getElementById(id);
+      return !!(m && m.classList.contains("is-open"));
+    });
+  }
+  function switchOpenSlot(index){
+    ensureOpenSlots();
+    const i=Number(index);
+    if(!Number.isFinite(i) || i<0 || i>=openSlots.length || i===activeOpenSlot) return;
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
+      return;
+    }
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten, dann Tab wechseln.");
+      return;
+    }
+    stashActiveOpenSlot();
+    activeOpenSlot=i;
+    applyOpenSlot(openSlots[activeOpenSlot]);
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+    const s=$("status");
+    if(s) s.textContent="Bericht "+(i+1)+" aktiv.";
+  }
+  function addOpenSlot(){
+    ensureOpenSlots();
+    if(openSlots.length>=MAX_OPEN_SLOTS){
+      alert("Maximal 3 Berichte gleichzeitig.");
+      return false;
+    }
+    stashActiveOpenSlot();
+    openSlots.push(emptyOpenSlot());
+    activeOpenSlot=openSlots.length-1;
+    applyOpenSlot(openSlots[activeOpenSlot]);
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+    const s=$("status");
+    if(s) s.textContent="Neuer Bericht geöffnet ("+openSlots.length+"/"+MAX_OPEN_SLOTS+").";
+    return true;
+  }
+  function closeOpenBerichtModal(){
+    const modal=document.getElementById("openBerichtModal");
+    if(!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden","true");
+  }
+  function renderOpenBerichtList(filter){
+    const listEl=document.getElementById("openBerichtList");
+    if(!listEl) return;
+    const q=String(filter||"").trim().toLocaleLowerCase("de-DE");
+    const list=loadHistory();
+    listEl.innerHTML="";
+    const items=list.map(function(item,i){ return {item,i}; }).filter(function(row){
+      if(!q) return true;
+      const blob=[historyLabel(row.item), historyDate(row.item), historyClient(row.item)].join(" ").toLocaleLowerCase("de-DE");
+      return blob.includes(q);
+    });
+    if(!items.length){
+      const empty=document.createElement("div");
+      empty.className="open-bericht-empty";
+      empty.textContent=list.length ? "Kein Treffer." : "Keine Berichte in der Historie.";
+      listEl.appendChild(empty);
+      return;
+    }
+    items.forEach(function(row){
+      const btn=document.createElement("button");
+      btn.type="button";
+      btn.className="open-bericht-pick";
+      btn.setAttribute("role","option");
+      const already=openSlots.findIndex(function(s){ return s && s.historyIndex!=null && Number(s.historyIndex)===Number(row.i); });
+      if(already>=0) btn.classList.add("is-open");
+      btn.textContent=historyLabel(row.item)+(already>=0 ? " (offen)" : "");
+      btn.addEventListener("click", function(){
+        closeOpenBerichtModal();
+        // Auswahl aus dem +-Dialog: immer neuer Tab.
+        openHistoryIndex(row.i, {mode:"new"});
+      });
+      listEl.appendChild(btn);
+    });
+  }
+  function openBerichtChooser(){
+    ensureOpenSlots();
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
+      return;
+    }
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten.");
+      return;
+    }
+    stashActiveOpenSlot();
+    const modal=document.getElementById("openBerichtModal");
+    const search=document.getElementById("openBerichtSearch");
+    const emptyBtn=document.getElementById("openBerichtEmpty");
+    const hint=document.getElementById("openBerichtHint");
+    if(!modal){
+      addOpenSlot();
+      return;
+    }
+    if(search) search.value="";
+    if(emptyBtn){
+      emptyBtn.disabled=openSlots.length>=MAX_OPEN_SLOTS;
+      emptyBtn.title=openSlots.length>=MAX_OPEN_SLOTS
+        ? "Maximal 3 – zuerst einen Tab schließen"
+        : "Leeren Bericht in neuem Tab öffnen";
+    }
+    if(hint){
+      hint.textContent=openSlots.length>=MAX_OPEN_SLOTS
+        ? "3 Tabs voll – nach der Wahl einen Tab freigeben/ersetzen."
+        : "Öffnet immer in einem neuen Tab (max. 3).";
+    }
+    renderOpenBerichtList("");
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden","false");
+    // iPad: kein Autofocus – sonst verdeckt die Tastatur die Liste.
+    const coarse=typeof window.matchMedia==="function" && window.matchMedia("(pointer:coarse)").matches;
+    if(!coarse){
+      setTimeout(function(){ try{ search && search.focus(); }catch(e){} }, 50);
+    }
+  }
+  let openHistoryBusy=false;
+  function closeOpenSlotTargetModal(){
+    const modal=document.getElementById("openSlotTargetModal");
+    if(!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden","true");
+  }
+  /** Nur wenn + einen neuen Tab will, aber schon 3 offen sind. */
+  function chooseSlotToFree(berichtLabel){
+    ensureOpenSlots();
+    stashActiveOpenSlot();
+    const modal=document.getElementById("openSlotTargetModal");
+    const listEl=document.getElementById("openSlotTargetList");
+    const hint=document.getElementById("openSlotTargetHint");
+    const title=document.getElementById("openSlotTargetTitle");
+    if(!modal || !listEl){
+      const ok=confirm("Schon 3 Berichte offen. Aktuellen Bericht ersetzen?");
+      return Promise.resolve(ok ? activeOpenSlot : null);
+    }
+    if(title) title.textContent="Welchen Tab ersetzen?";
+    if(hint){
+      hint.textContent=berichtLabel
+        ? ("Max. 3 Tabs – „"+berichtLabel+"“ braucht einen freien Platz.")
+        : "Maximal 3 Tabs – welchen ersetzen?";
+    }
+    listEl.innerHTML="";
+    return new Promise(function(resolve){
+      let done=false;
+      function finish(val){
+        if(done) return;
+        done=true;
+        closeOpenSlotTargetModal();
+        resolve(val);
+      }
+      openSlots.forEach(function(slot, i){
+        const btn=document.createElement("button");
+        btn.type="button";
+        btn.className="open-slot-target-pick";
+        const lab=slot.label||("Bericht "+(i+1));
+        btn.textContent=(i===activeOpenSlot ? "Aktuellen: " : "")+lab;
+        btn.addEventListener("click", function(){ finish(i); });
+        listEl.appendChild(btn);
+      });
+      const cancel=document.getElementById("openSlotTargetCancel");
+      if(cancel) cancel.onclick=function(){ finish(null); };
+      modal.onclick=function(e){ if(e.target===modal) finish(null); };
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden","false");
+    });
+  }
+  function applyHistoryToSlot(index, item, data){
+    if(typeof window.sbCancelLiveDraftTimer==="function") window.sbCancelLiveDraftTimer();
+    window.__sbOpenSlotToken=(window.__sbOpenSlotToken||0)+1;
+    applyForm(data, {replace:true});
+    syncSlotContactGlobals(data);
+    setSelectedHistory(index, item);
+    if(typeof window.currentPdfFingerprint==="function")
+      window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+    if(typeof window.invalidateStashedPdf==="function") window.invalidateStashedPdf();
+    syncActiveOpenSlotMeta();
+    if(typeof window.saveLiveDraft==="function") window.saveLiveDraft();
+    const s=$("status");
+    if(s) s.textContent="Bericht wurde geöffnet ("+openSlots.length+"/"+MAX_OPEN_SLOTS+").";
+  }
+  function closeOpenSlot(index){
+    ensureOpenSlots();
+    const i=Number(index);
+    if(!Number.isFinite(i) || i<0 || i>=openSlots.length) return;
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
+      return;
+    }
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten.");
+      return;
+    }
+    if(openSlots.length<=1){
+      if(!confirm("Diesen Bericht leeren?")) return;
+      if(typeof window.resetOpenForm==="function") window.resetOpenForm({keepSlots:true});
+      openSlots[0]=emptyOpenSlot();
+      activeOpenSlot=0;
+      persistOpenSlotsState();
+      renderOpenSlotsBar();
+      return;
+    }
+    if(i===activeOpenSlot) stashActiveOpenSlot();
+    if(slotLooksFilled(openSlots[i]) && !confirm("Offenen Bericht schließen?")) return;
+    openSlots.splice(i,1);
+    if(activeOpenSlot>i) activeOpenSlot--;
+    else if(activeOpenSlot>=openSlots.length) activeOpenSlot=openSlots.length-1;
+    applyOpenSlot(openSlots[activeOpenSlot]);
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+  }
+  function syncActiveOpenSlotMeta(){
+    ensureOpenSlots();
+    const data=typeof collectForm==="function" ? collectForm() : null;
+    openSlots[activeOpenSlot]={
+      id:openSlots[activeOpenSlot].id || newOpenSlotId(),
+      label:labelFromSlotData(data, selectedHistory),
+      data:data,
+      historyIndex:selectedHistory,
+      fingerprint:window.sbHistorySavedFingerprint||""
+    };
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+  }
+  window.sbAfterFormReset=function(opts){
+    if(!openSlotsReady) return;
+    if(opts && opts.keepSlots) return;
+    ensureOpenSlots();
+    const keepId=openSlots[activeOpenSlot] && openSlots[activeOpenSlot].id;
+    openSlots[activeOpenSlot]=emptyOpenSlot();
+    if(keepId) openSlots[activeOpenSlot].id=keepId;
+    persistOpenSlotsState();
+    renderOpenSlotsBar();
+  };
+  window.addOpenBerichtSlot=addOpenSlot;
+  window.syncOpenBerichtSlots=syncActiveOpenSlotMeta;
+
   function refresh(keepValue){
     const list=loadHistory();
     const prev=keepValue!=null && keepValue!=="" ? Number(keepValue) : selectedHistory;
     if(prev!=null && list[prev]) setSelectedHistory(prev, list[prev]);
     else if(selectedHistory!=null && list[selectedHistory]) setSelectedHistory(selectedHistory, list[selectedHistory]);
   }
-  function openHistoryIndex(index){
-    const list=loadHistory();
-    const item=list[Number(index)];
-    const data=historyItemData(item);
-    if(!data){
-      alert("Dieser Bericht konnte nicht geladen werden.");
+  async function openHistoryIndex(index, opts){
+    if(openHistoryBusy) return;
+    if(slotsInteractionBlocked()){
+      alert("Bitte zuerst den Dialog (E-Mail / Speichern) beenden.");
       return;
     }
-    applyForm(data);
-    setSelectedHistory(index, item);
-    if(typeof window.currentPdfFingerprint==="function")
-      window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
-    if(typeof window.saveLiveDraft==="function") window.saveLiveDraft();
-    $("status").textContent="Bericht wurde geöffnet.";
+    if(window.__pdfBuilding){
+      alert("PDF wird noch erstellt – kurz warten.");
+      return;
+    }
+    openHistoryBusy=true;
+    try{
+      opts=opts||{};
+      // mode "new" = aus +-Dialog (immer neuer Tab)
+      // mode "replace" / default = aus Historie-Suche (aktuellen Tab ersetzen)
+      const mode=opts.mode==="new" ? "new" : "replace";
+      const list=loadHistory();
+      const item=list[Number(index)];
+      const data=historyItemData(item);
+      if(!data){
+        alert("Dieser Bericht konnte nicht geladen werden.");
+        return;
+      }
+      ensureOpenSlots();
+      stashActiveOpenSlot();
+      const already=openSlots.findIndex(function(s){ return s && s.historyIndex!=null && Number(s.historyIndex)===Number(index); });
+      if(already>=0){
+        // Schon offen → Tab aktivieren und Inhalt aus Historie neu laden
+        // (verhindert veraltete Slot-Daten bei + / Historie).
+        activeOpenSlot=already;
+        applyHistoryToSlot(index, item, data);
+        $("status").textContent="Bericht ist schon geöffnet – aus Historie geladen.";
+        return;
+      }
+      if(mode==="new"){
+        if(openSlots.length>=MAX_OPEN_SLOTS){
+          const free=await chooseSlotToFree(historyLabel(item));
+          if(free==null) return;
+          activeOpenSlot=Number(free);
+        }else{
+          openSlots.push(emptyOpenSlot());
+          activeOpenSlot=openSlots.length-1;
+        }
+      }
+      // mode "replace": aktuellen Tab behalten und Inhalt ersetzen
+      applyHistoryToSlot(index, item, data);
+    }finally{
+      openHistoryBusy=false;
+    }
   }
   function importPayloadText(text){
     if(!text) return;
@@ -6682,16 +7410,37 @@ finally{ window.__pdfBuilding=false; }
     if(imported){
       const existing=findHistoryReplaceIndex(list, imported, null);
       if(existing!=null) list[existing]=imported;
-      else list.unshift(imported);
+      else{
+        list.unshift(imported);
+        if(typeof onHistoryUnshifted==="function") onHistoryUnshifted();
+      }
+    }else{
+      // Komplette Historie ersetzt → offene Tab-Indizes ungültig.
+      openSlots.forEach(function(s){ if(s) s.historyIndex=null; });
+      selectedHistory=null;
     }
     saveHistory(list);
     refresh(imported ? "0" : "");
     if(imported){
-      applyForm(historyItemData(imported));
+      ensureOpenSlots();
+      stashActiveOpenSlot();
+      if(slotLooksFilled(openSlots[activeOpenSlot]) && openSlots.length<MAX_OPEN_SLOTS){
+        openSlots.push(emptyOpenSlot());
+        activeOpenSlot=openSlots.length-1;
+      }
+      const importedData=historyItemData(imported);
+      if(typeof window.sbCancelLiveDraftTimer==="function") window.sbCancelLiveDraftTimer();
+      window.__sbOpenSlotToken=(window.__sbOpenSlotToken||0)+1;
+      applyForm(importedData, {replace:true});
+      syncSlotContactGlobals(importedData);
       if(typeof window.currentPdfFingerprint==="function")
         window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+      if(typeof window.invalidateStashedPdf==="function") window.invalidateStashedPdf();
+      syncActiveOpenSlotMeta();
       $("status").textContent="Bericht wurde geöffnet.";
     }else{
+      persistOpenSlotsState();
+      renderOpenSlotsBar();
       $("status").textContent="Historie wurde importiert.";
     }
   }
@@ -6782,15 +7531,42 @@ finally{ window.__pdfBuilding=false; }
       return null;
     }
   }
+  function historyNewestTs(list){
+    let t=0;
+    (list||[]).forEach(function(it){
+      const s=Date.parse(it && it.savedAt || "")||0;
+      if(s>t) t=s;
+    });
+    return t;
+  }
   async function hydrateHistory(){
+    // IDB und LS können auseinanderlaufen (deferIdb, Quota, leeres IDB []).
+    // Nie leeres IDB über volle LS stellen; bei beiden Quellen das Neuere nehmen.
     const fromIdb=await loadHistoryIdb();
-    if(Array.isArray(fromIdb)){
-      historyMem=fromIdb;
-      return;
-    }
     const fromLs=loadHistoryFromLs();
-    historyMem=fromLs;
-    if(fromLs.length) await persistHistoryIdb(fromLs);
+    const idbOk=Array.isArray(fromIdb) && fromIdb.length>0;
+    const lsOk=Array.isArray(fromLs) && fromLs.length>0;
+    let chosen;
+    if(idbOk && lsOk){
+      const idbT=historyNewestTs(fromIdb);
+      const lsT=historyNewestTs(fromLs);
+      if(lsT>idbT || (lsT===idbT && fromLs.length>fromIdb.length)){
+        chosen=fromLs;
+        await persistHistoryIdb(fromLs);
+      }else{
+        chosen=fromIdb;
+        if(fromLs.length!==fromIdb.length || lsT<idbT) tryPersistHistoryLs(fromIdb);
+      }
+    }else if(idbOk){
+      chosen=fromIdb;
+      tryPersistHistoryLs(fromIdb);
+    }else if(lsOk){
+      chosen=fromLs;
+      await persistHistoryIdb(fromLs);
+    }else{
+      chosen=[];
+    }
+    historyMem=chosen;
   }
   async function loadHistoryDirHandle(){
     if(historyDirHandle) return historyDirHandle;
@@ -6996,6 +7772,11 @@ finally{ window.__pdfBuilding=false; }
     function filtered(){
       const list=loadHistory();
       const q=(input?.value||"").trim().toLocaleLowerCase("de-DE");
+      // Feld zeigt nur das Label des offenen Berichts → volle Liste (sonst „klebt“ der Filter).
+      if(selectedHistory!=null && list[selectedHistory]
+        && historyLabel(list[selectedHistory])===String(input?.value||"")){
+        return list.map(function(item,i){ return {item,i}; });
+      }
       return list.map((item,i)=>({item,i})).filter(({item})=>{
         if(!q) return true;
         const blob=[historyLabel(item), historyDate(item), historyClient(item)].join(" ").toLocaleLowerCase("de-DE");
@@ -7057,6 +7838,8 @@ finally{ window.__pdfBuilding=false; }
         setSelectedHistory(Number(idx), item);
       }else{
         list.unshift(item);
+        // Andere offene Tabs behalten korrekte Historie-Indizes.
+        if(typeof onHistoryUnshifted==="function") onHistoryUnshifted();
         setSelectedHistory(0, item);
       }
       const shareNow=isIosDevice() && !opts.skipFile;
@@ -7064,6 +7847,7 @@ finally{ window.__pdfBuilding=false; }
       const inApp=await saveHistory(list, {deferIdb});
       if(inApp && typeof window.currentPdfFingerprint==="function")
         window.sbHistorySavedFingerprint=window.currentPdfFingerprint();
+      if(typeof syncActiveOpenSlotMeta==="function") syncActiveOpenSlotMeta();
       showHistoryActionOk("ok");
       if(opts.skipFile){
         if(deferIdb) persistHistoryIdb(historyMem).catch(function(){});
@@ -7122,7 +7906,9 @@ finally{ window.__pdfBuilding=false; }
       if(!confirm("Diesen Bericht aus der Historie löschen?")) return;
       list.splice(idx,1);
       saveHistory(list);
+      if(typeof onHistoryDeletedAt==="function") onHistoryDeletedAt(idx);
       setSelectedHistory(null, null);
+      if(typeof syncActiveOpenSlotMeta==="function") syncActiveOpenSlotMeta();
       closeResults();
       showHistoryActionOk("del");
       $("status").textContent="Bericht gelöscht.";
@@ -7152,9 +7938,18 @@ finally{ window.__pdfBuilding=false; }
       liveDraftApplied=true;
       clearFormPersistence();
     }
+    function cancelLiveDraftTimer(){
+      clearTimeout(saveTimer);
+      saveTimer=0;
+    }
+    window.sbCancelLiveDraftTimer=cancelLiveDraftTimer;
     function saveLiveDraft(){
       if(resetting()) return;
       try{
+        if(openSlotsReady){
+          stashActiveOpenSlot();
+          return;
+        }
         const payload=JSON.stringify({savedAt:Date.now(), data:collectForm()});
         localStorage.setItem(LIVE_KEY, payload);
         sessionStorage.setItem(LIVE_KEY, payload);
@@ -7172,6 +7967,13 @@ finally{ window.__pdfBuilding=false; }
       if(resetting()){
         consumeResetFlag();
         return false;
+      }
+      if(openSlotsReady && openSlots.length){
+        if(liveDraftApplied && !force) return false;
+        liveDraftApplied=true;
+        applyOpenSlot(openSlots[activeOpenSlot]);
+        renderOpenSlotsBar();
+        return !!openSlots[activeOpenSlot]?.data;
       }
       const data=readLiveDraft();
       if(!data) return false;
@@ -7202,9 +8004,10 @@ finally{ window.__pdfBuilding=false; }
       liveDraftApplied=true;
       clearFormPersistence();
     };
-    window.finishFormReset=function(){
+    window.finishFormReset=function(opts){
       consumeResetFlag();
       if(typeof window.syncEmailCopyRow==="function") window.syncEmailCopyRow();
+      if(typeof window.sbAfterFormReset==="function") window.sbAfterFormReset(opts);
     };
     document.addEventListener("input",()=>{
       if(resetting()) return;
@@ -7219,11 +8022,62 @@ finally{ window.__pdfBuilding=false; }
       restoreLiveDraft(false);
       if(typeof window.paintDayJumps==="function") window.paintDayJumps();
     });
+
+    // Offene Berichte (max. 3): State laden, UI binden, dann Draft wiederherstellen.
+    if(!readOpenSlotsState()){
+      const legacy=readLiveDraft();
+      openSlots=[emptyOpenSlot()];
+      if(legacy){
+        openSlots[0].data=legacy;
+        openSlots[0].label=labelFromSlotData(legacy, null);
+      }
+      activeOpenSlot=0;
+    }
+    openSlotsReady=true;
+    document.getElementById("openSlotAdd")?.addEventListener("click", function(e){
+      e.preventDefault();
+      openBerichtChooser();
+    });
+    const openBerichtModal=document.getElementById("openBerichtModal");
+    document.getElementById("openBerichtCancel")?.addEventListener("click", function(e){
+      e.preventDefault();
+      closeOpenBerichtModal();
+    });
+    document.getElementById("openBerichtEmpty")?.addEventListener("click", function(e){
+      e.preventDefault();
+      closeOpenBerichtModal();
+      if(openSlots.length>=MAX_OPEN_SLOTS){
+        alert("Maximal 3 Berichte gleichzeitig. Zuerst einen Tab schließen.");
+        return;
+      }
+      addOpenSlot();
+    });
+    document.getElementById("openBerichtSearch")?.addEventListener("input", function(){
+      renderOpenBerichtList(this.value||"");
+    });
+    openBerichtModal?.addEventListener("click", function(e){
+      if(e.target===openBerichtModal) closeOpenBerichtModal();
+    });
+    document.addEventListener("keydown", function(e){
+      if(e.key!=="Escape") return;
+      const targetModal=document.getElementById("openSlotTargetModal");
+      if(targetModal && targetModal.classList.contains("is-open")){
+        const cancel=document.getElementById("openSlotTargetCancel");
+        if(cancel) cancel.click();
+        else closeOpenSlotTargetModal();
+        return;
+      }
+      if(openBerichtModal && openBerichtModal.classList.contains("is-open")){
+        closeOpenBerichtModal();
+      }
+    });
     restoreLiveDraft(false);
+    renderOpenSlotsBar();
     if(typeof window.paintDayJumps==="function") window.paintDayJumps();
     // Spät noch einmal: KM/Zeiten können nach Firmen-Select nachgezogen werden.
     setTimeout(function(){
       if(typeof window.paintDayJumps==="function") window.paintDayJumps();
+      syncActiveOpenSlotMeta();
     }, 400);
     syncComboValue(combo, input);
   }
@@ -7449,7 +8303,7 @@ finally{ window.__pdfBuilding=false; }
 <script>
 (function(){
   const TOKEN_KEY="servicebericht_github_token";
-  const APP_VERSION=window.SB_APP_VERSION||"6.1";
+  const APP_VERSION=window.SB_APP_VERSION||"6.2";
   const FILES={emails:"customer-emails.json", machines:"customer-machines.json", companies:"companies.json", parts:"ersatzteile.json"};
   const DATA_REPO_NAME="Servicebericht-listen";
   function repo(){
@@ -9645,11 +10499,19 @@ finally{ window.__pdfBuilding=false; }
     window.lastPdfPageCount=0;
     if(typeof window.syncPdfEmailUi==="function") window.syncPdfEmailUi();
   };
-  window.stashGeneratedPdf=async function(blob, filename){
+  window.stashGeneratedPdf=async function(blob, filename, opts){
+    opts=opts||{};
+    if(opts.slotToken!=null && Number(opts.slotToken)!==Number(window.__sbOpenSlotToken||0)){
+      return false;
+    }
+    const curFp=currentFormFingerprint();
+    const fp=opts.fingerprint || curFp;
+    if(opts.fingerprint && curFp && opts.fingerprint!==curFp){
+      return false;
+    }
     const copy=await copyBlob(blob);
     lastPdfBlob=copy;
     const name=filename||"Servicebericht.pdf";
-    const fp=currentFormFingerprint();
     window.lastPdfFormFingerprint=fp;
     if(!(window.lastPdfPageCount>0)){
       window.lastPdfPageCount=await countPdfPages(copy);
@@ -9658,6 +10520,7 @@ finally{ window.__pdfBuilding=false; }
     try{ await idbPut(copy, name, true, fp); }catch(e){}
     try{ await opfsFile(copy, name); }catch(e){}
     if(typeof window.syncPdfEmailUi==="function") window.syncPdfEmailUi();
+    return true;
   };
   window.restoreStashedPdf=async function(){
     const rec=await idbGet();
@@ -9843,6 +10706,7 @@ finally{ window.__pdfBuilding=false; }
     modal.setAttribute("aria-hidden","true");
   }
   let historySaveThenEmail=false;
+  let pdfEmailSnapshot={token:0, email:"", fp:""};
   function historyAlreadySaved(){
     const now=typeof window.currentPdfFingerprint==="function" ? window.currentPdfFingerprint() : "";
     return !!(now && window.sbHistorySavedFingerprint && now===window.sbHistorySavedFingerprint);
@@ -9885,6 +10749,11 @@ finally{ window.__pdfBuilding=false; }
     const hint=$("pdfEmailHint");
     const email=customerPdfEmail();
     const firm=firmPdfEmail();
+    pdfEmailSnapshot={
+      token:window.__sbOpenSlotToken||0,
+      email:email,
+      fp:typeof window.currentPdfFingerprint==="function" ? window.currentPdfFingerprint() : ""
+    };
     if(hint){
       hint.textContent=email
         ? ("An "+email+" + "+firm+" senden?")
@@ -10030,7 +10899,13 @@ finally{ window.__pdfBuilding=false; }
   }
   window.sendPdfByEmail=async function(opts){
     opts=opts||{};
-    const email=customerPdfEmail();
+    if(pdfEmailSnapshot.token && Number(pdfEmailSnapshot.token)!==Number(window.__sbOpenSlotToken||0)){
+      closePdfEmailSheet();
+      setStatus("E-Mail abgebrochen – Tab wurde gewechselt.");
+      alert("Tab wurde gewechselt. Bitte E-Mail erneut vom richtigen Bericht senden.");
+      return false;
+    }
+    const email=pdfEmailSnapshot.email || customerPdfEmail();
     const firm=firmPdfEmail();
     const label=typeof window.pdfEmailLabel==="function"?window.pdfEmailLabel():"Servicebericht";
     const emailName=(typeof window.pdfFileName==="function")
@@ -10040,6 +10915,13 @@ finally{ window.__pdfBuilding=false; }
     const mailtoHref=buildPdfMailtoHref(email, label, body);
     const clipEmails=emailsForClipboard(email);
     closePdfEmailSheet();
+
+    if(pdfEmailSnapshot.fp && typeof window.currentPdfFingerprint==="function"
+      && pdfEmailSnapshot.fp!==window.currentPdfFingerprint()){
+      setStatus("Formular geändert – PDF neu erstellen.");
+      alert("Der Bericht hat sich geändert. Bitte PDF erneut erstellen und E-Mail senden.");
+      return false;
+    }
 
     const matches=typeof window.pdfMatchesCurrentForm==="function" && window.pdfMatchesCurrentForm();
     const keep=opts.keepBlob && lastPdfBlob;
