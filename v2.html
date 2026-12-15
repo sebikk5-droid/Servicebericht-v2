@@ -7171,10 +7171,11 @@ finally{ window.__pdfBuilding=false; }
       btn.setAttribute("role","option");
       const already=openSlots.findIndex(function(s){ return s && s.historyIndex!=null && Number(s.historyIndex)===Number(row.i); });
       if(already>=0) btn.classList.add("is-open");
-      btn.textContent=historyLabel(row.item)+(already>=0 ? " (offen)" : "");
+      // (offen) = schon in einem Tab – + öffnet trotzdem eine Kopie (z.B. anderer Techniker).
+      btn.textContent=historyLabel(row.item)+(already>=0 ? " (offen – erneut)" : "");
       btn.addEventListener("click", function(){
         closeOpenBerichtModal();
-        // Auswahl aus dem +-Dialog: immer neuer Tab.
+        // Auswahl aus dem +-Dialog: immer neuer Tab (auch wenn schon offen).
         openHistoryIndex(row.i, {mode:"new"});
       });
       listEl.appendChild(btn);
@@ -7208,8 +7209,8 @@ finally{ window.__pdfBuilding=false; }
     }
     if(hint){
       hint.textContent=openSlots.length>=MAX_OPEN_SLOTS
-        ? "3 Tabs voll – nach der Wahl einen Tab freigeben/ersetzen."
-        : "Öffnet immer in einem neuen Tab (max. 3).";
+        ? "3 Tabs voll – nach der Wahl einen Tab freigeben/ersetzen. Schon offene Berichte können erneut als Kopie geöffnet werden."
+        : "Öffnet immer in einem neuen Tab (max. 3). Schon offene Berichte: erneut = Kopie (z.B. anderer Techniker).";
     }
     renderOpenBerichtList("");
     modal.classList.add("is-open");
@@ -7372,14 +7373,15 @@ finally{ window.__pdfBuilding=false; }
       ensureOpenSlots();
       stashActiveOpenSlot();
       const already=openSlots.findIndex(function(s){ return s && s.historyIndex!=null && Number(s.historyIndex)===Number(index); });
-      if(already>=0){
-        // Schon offen → Tab aktivieren und Inhalt aus Historie neu laden
-        // (verhindert veraltete Slot-Daten bei + / Historie).
+      if(already>=0 && mode==="replace"){
+        // Historie: schon offen → bestehenden Tab aktivieren und aus Historie laden.
         activeOpenSlot=already;
         applyHistoryToSlot(index, item, data);
         $("status").textContent="Bericht ist schon geöffnet – aus Historie geladen.";
         return;
       }
+      // mode "new" (+): auch denselben Historie-Eintrag erneut öffnen dürfen
+      // (z.B. gleicher Bericht, anderer Techniker) → neuer Tab als Kopie.
       if(mode==="new"){
         if(openSlots.length>=MAX_OPEN_SLOTS){
           const free=await chooseSlotToFree(historyLabel(item));
@@ -7392,6 +7394,23 @@ finally{ window.__pdfBuilding=false; }
       }
       // mode "replace": aktuellen Tab behalten und Inhalt ersetzen
       applyHistoryToSlot(index, item, data);
+      if(mode==="new" && already>=0){
+        // Kopie: nicht denselben Historie-Index behalten, sonst überschreibt Speichern
+        // den ersten Tab / Eintrag. Anderer Techniker → neuer Historie-Eintrag.
+        const lab=historyLabel(item);
+        setSelectedHistory(null, null);
+        const hs=document.getElementById("historySearch");
+        if(hs){ hs.value=lab; syncComboValue(document.getElementById("historyCombo"), hs); }
+        if(openSlots[activeOpenSlot]){
+          openSlots[activeOpenSlot].historyIndex=null;
+          openSlots[activeOpenSlot].label=lab;
+          openSlots[activeOpenSlot].fingerprint="";
+        }
+        window.sbHistorySavedFingerprint="";
+        persistOpenSlotsState();
+        renderOpenSlotsBar();
+        $("status").textContent="Bericht erneut geöffnet (Kopie). Techniker ändern und speichern.";
+      }
     }finally{
       openHistoryBusy=false;
     }
